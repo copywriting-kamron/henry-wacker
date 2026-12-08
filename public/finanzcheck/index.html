@@ -124,6 +124,17 @@ input::placeholder,textarea::placeholder{color:#9AA8BC}
 .row .err{font-size:12.5px;color:var(--err);margin-top:6px}
 .row.name .row-l input{padding:8px 10px;font-size:15px;font-weight:600}
 
+/* Policen-Upload */
+.up{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed #9DB7DA;background:#F4F8FD;color:var(--brand);border-radius:10px;padding:6px 11px;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s}
+.up:hover{background:#E9F1FB}.up:disabled{opacity:.6;cursor:wait}
+.up.done{border-style:solid;border-color:var(--line);background:#fff;color:var(--muted)}
+.doc-st{font-size:12.5px;margin-top:8px;display:flex;gap:7px;align-items:flex-start;line-height:1.4}
+.doc-st svg{flex:none;margin-top:1px}
+.doc-st.ok{color:var(--ok)}.doc-st.err{color:var(--err)}.doc-st.warn{color:var(--warn)}.doc-st.load{color:var(--brand)}
+.doc-st b{font-weight:700}
+.spin{width:14px;height:14px;border:2px solid #BFD3EE;border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite;flex:none;margin-top:1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
 /* Kredit / Auswahl-Kacheln */
 .pick{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 .box{width:24px;height:24px;border-radius:7px;border:1.8px solid #B9C7DA;display:grid;place-items:center;flex:none;color:#fff;transition:all .15s}
@@ -190,6 +201,7 @@ input::placeholder,textarea::placeholder{color:#9AA8BC}
 <div class="bg" aria-hidden="true"></div>
 <main id="app" class="wrap"></main>
 <input type="file" id="file" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">
+<input type="file" id="docfile" accept="image/*,application/pdf,.pdf,.heic,.heif" class="sr" tabindex="-1" aria-hidden="true">
 
 <script>
 'use strict';
@@ -209,6 +221,8 @@ const KINDERGELD = 259; // € je Kind und Monat (Stand 2026, wie Vorlage)
 const STORE = 'finanzanalyse.v1';
 const PARAMS = new URLSearchParams(location.search);
 const BERATER = (PARAMS.get('berater') || '').trim().slice(0, 80);
+const ACCESS = (PARAMS.get('code') || '').slice(0, 100); // optionaler Zugangscode für /api/police
+const POLICE_API = '/api/police';
 
 /* ---------- Icons ---------- */
 const P = {
@@ -244,6 +258,7 @@ const P = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
   play: '<path d="M7 4l12 8-12 8V4z"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   gift: '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8"/><path d="M12 8v13"/><path d="M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/>',
 };
 const ico = (n, s = 22, w = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
@@ -413,6 +428,10 @@ const STR = [
 ].map(([id, l, r]) => st(id, l, r));
 const STC = [119, 120].map(r => def({ id: 'st_c' + r, t: 'cost', label: 'Weiterer Dienst', row: r, per: 'Monatlich', blk: 'str', custom: true }));
 
+// Posten, zu denen der Kunde eine Police / Unterlage hochladen kann (je Vertrag ein Dokument)
+['fx_haft', 'fx_hausrat', 'fx_wohngeb', 'fx_bu', 'fx_rlv', 'fx_rs', 'fx_kv', 'fx_zahn', 'fx_unfall', 'fx_pflege', 'fx_grundf', 'fx_kfz', 'fx_versrest',
+ 'fx_sparplan', 'fx_lv', 'fx_bauspar', 'fx_riester', 'fx_ruerup', 'fx_avdepot'].forEach(id => { I[id].doc = true; });
+
 const INTERESTS = ['Versicherungen optimieren', 'Strom & Gas günstiger', 'Handy & Internet günstiger', 'Krankenkasse vergleichen', 'Kostenloses Girokonto', 'Geldanlage / Depot prüfen', 'Altersvorsorge aufbauen', 'Notgroschen aufbauen', 'Kredite umschulden', 'Anschlussfinanzierung', 'Steuern sparen', 'Immobilie als Kapitalanlage', 'Abos & Streaming ausmisten', 'Alltagsausgaben senken'];
 
 /* ---------- Schritte ---------- */
@@ -423,7 +442,7 @@ const STEPS = {
   k_verm: { title: 'Rücklagen & Konten', icon: 'piggy', min: 1, intro: 'Aktuelle Kontostände – ein grober Wert genügt.', groups: [[null, ['rl_giro', 'rl_tages', 'rl_depot', 'rl_bauspar', 'rl_sonst']]] },
   kredite: { title: 'Kredite & Finanzierungen', icon: 'card', min: 1, intro: 'Laufende Kredite zeigen, wo Zinsen gespart werden können.', render: renderKredite },
   k_vertr: { title: 'Wohnen & Verträge', icon: 'bolt', min: 2, intro: 'Feste Kosten in der Zahlweise, wie sie abgebucht werden – wir rechnen auf den Monat um.', groups: [['Wohnen & Energie', ['fx_miete', 'fx_nk', 'fx_strom', 'fx_gas']], ['Verträge & Abos', ['fx_internet', 'fx_handy', 'fx_stream', 'fx_ticket', 'fx_leasing', 'fx_fitness']]] },
-  k_vers: { title: 'Versicherungen & Vorsorge', icon: 'umbrella', min: 2, intro: 'Beiträge laut Abbuchung. Was Sie nicht haben, einfach leer lassen.', groups: [['Versicherungen', ['fx_haft', 'fx_hausrat', 'fx_bu', 'fx_kfz', 'fx_kv', 'fx_versrest']], ['Vorsorge & Sparen', ['fx_sparplan', 'fx_lv', 'fx_bauspar', 'spar_alter']]] },
+  k_vers: { title: 'Versicherungen & Vorsorge', icon: 'umbrella', min: 3, extra: docNote, intro: 'Beiträge laut Abbuchung. Was Sie nicht haben, einfach leer lassen.', groups: [['Versicherungen', ['fx_haft', 'fx_hausrat', 'fx_bu', 'fx_kfz', 'fx_kv', 'fx_versrest']], ['Vorsorge & Sparen', ['fx_sparplan', 'fx_lv', 'fx_bauspar', 'spar_alter']]] },
   k_alltag: { title: 'Alltag & Konsum', icon: 'cart', min: 1, intro: 'Ein realistischer Monatsschnitt reicht – ein Blick in die letzten Kontoauszüge hilft.', groups: [[null, ['va_lm', 'va_drog', 'va_tank', 'va_rest', 'va_frei', 'va_kleid', 'va_online', 'va_urlaub']]] },
 
   v_ein: { title: 'Einkommen', icon: 'wallet', min: 2, intro: 'Alle regelmäßigen Einnahmen, netto pro Monat. Leer lassen, was nicht zutrifft.', groups: [['Gehalt', ['netto1', 'netto2']], ['Weitere Einnahmen', INC]], extra: kindergeldNote },
@@ -433,8 +452,8 @@ const STEPS = {
   v_verm: { title: 'Vermögen', icon: 'piggy', min: 2, intro: 'Aktuelle Stände – ein grober Wert genügt.', groups: [['Konten & Anlagen', RL], ['Immobilien', ['rl_immo']]] },
   v_wohn: { title: 'Wohnen & Energie', icon: 'home', min: 2, intro: 'Beträge in der Zahlweise, wie sie abgebucht werden – wir rechnen auf den Monat um.', groups: [[null, ['fx_miete', 'fx_nk', 'fx_strom', 'fx_gas', 'fx_grundst', 'fx_wasser', 'fx_muell']]] },
   v_komm: { title: 'Kommunikation & Konten', icon: 'phone', min: 1, intro: 'Handy, Internet, Rundfunk und Bankgebühren.', groups: [[null, ['fx_internet', 'fx_handy', 'fx_rundfunk', 'fx_konto']]] },
-  v_vers: { title: 'Versicherungen', icon: 'umbrella', min: 4, intro: 'Beitrag und Zahlweise laut Police oder Kontoauszug. Was Sie nicht haben, leer lassen.', groups: [['Von der Gehaltsabrechnung', ['fx_gkv', 'fx_kirche']], ['Private Versicherungen', ['fx_haft', 'fx_hausrat', 'fx_wohngeb', 'fx_bu', 'fx_rlv', 'fx_rs', 'fx_kv', 'fx_zahn', 'fx_unfall', 'fx_pflege', 'fx_grundf', 'fx_kfz']]] },
-  v_vors: { title: 'Vorsorge & Sparen', icon: 'shield', min: 2, intro: 'Laufende Sparraten und Vorsorgeverträge.', groups: [[null, ['fx_sparplan', 'fx_lv', 'fx_bauspar', 'fx_riester', 'fx_ruerup', 'fx_avdepot', 'fx_bav', 'fx_vl']], ['Für das Alter', ['spar_alter']]] },
+  v_vers: { title: 'Versicherungen', icon: 'umbrella', min: 6, extra: docNote, intro: 'Beitrag und Zahlweise laut Police oder Kontoauszug. Was Sie nicht haben, leer lassen.', groups: [['Von der Gehaltsabrechnung', ['fx_gkv', 'fx_kirche']], ['Private Versicherungen', ['fx_haft', 'fx_hausrat', 'fx_wohngeb', 'fx_bu', 'fx_rlv', 'fx_rs', 'fx_kv', 'fx_zahn', 'fx_unfall', 'fx_pflege', 'fx_grundf', 'fx_kfz']]] },
+  v_vors: { title: 'Vorsorge & Sparen', icon: 'shield', min: 3, extra: docNote, intro: 'Laufende Sparraten und Vorsorgeverträge.', groups: [[null, ['fx_sparplan', 'fx_lv', 'fx_bauspar', 'fx_riester', 'fx_ruerup', 'fx_avdepot', 'fx_bav', 'fx_vl']], ['Für das Alter', ['spar_alter']]] },
   v_mob: { title: 'Mobilität, Familie & Freizeit', icon: 'car', min: 2, intro: 'Weitere feste Kosten.', groups: [['Mobilität', ['fx_kfzst', 'fx_leasing', 'fx_ticket']], ['Familie & Freizeit', ['fx_fitness', 'fx_verein', 'fx_kita', 'fx_schule', 'fx_betreuung']], ['Eigene Posten', FXC]] },
   v_alltag: { title: 'Alltag & Konsum', icon: 'cart', min: 4, intro: 'Realistischer Monatsschnitt aus den letzten drei Kontoauszügen. Jahresbeträge (z. B. Urlaub) als „Jährlich“.', groups: [[null, ['va_lm', 'va_drog', 'va_tabak', 'va_tank', 'va_rest', 'va_frei', 'va_urlaub', 'va_friseur', 'va_kleid', 'va_online', 'va_apps', 'va_gaming', 'va_weihn', 'va_geb', 'va_tier', 'va_bildung', 'va_spenden', 'va_geraete']], ['Eigene Posten', VAC]] },
   v_str: { title: 'Streaming & digitale Abos', icon: 'tv', min: 2, intro: 'Jeden Dienst einzeln – so sieht man schnell, was doppelt läuft.', groups: [[null, STR], ['Weitere Dienste', STC]] },
@@ -565,7 +584,7 @@ function header(mini) {
   const sub = BERATER ? `Vorbereitet von ${esc(BERATER)}` : 'Ihre persönliche Haushaltsaufnahme';
   if (mini) return `<div class="mini"><div class="avatar">${ico('shield', 20)}</div><div><b>Ihre Finanzanalyse</b><span>${sub}</span></div></div>`;
   return `<header class="profile"><div class="avatar">${ico('shield', 40, 1.7)}</div><h1>Ihre Finanzanalyse</h1><p>${sub}</p>
-    <div class="badges"><span class="pill-t">${ico('lock', 14, 2)} Daten bleiben auf Ihrem Gerät</span><span class="pill-t">${ico('clock', 14, 2)} Jederzeit unterbrechen</span></div></header>`;
+    <div class="badges"><span class="pill-t">${ico('lock', 14, 2)} Speicherung nur auf Ihrem Gerät</span><span class="pill-t">${ico('clock', 14, 2)} Jederzeit unterbrechen</span></div></header>`;
 }
 let view = 'start';
 function route() {
@@ -593,7 +612,7 @@ function renderStart() {
     <li>Version wählen und Schritt für Schritt ausfüllen – leere Felder bedeuten „trifft nicht zu“.</li>
     <li>Alles wird automatisch auf diesem Gerät gespeichert. Sie können jederzeit pausieren.</li>
     <li>Am Ende erhalten Sie eine Übersicht und eine Datei für Ihr Beratungsgespräch.</li></ol></section>
-  <p class="foot">${ico('lock', 13, 2).replace('<svg', '<svg style="display:inline;vertical-align:-2px"')} Ihre Angaben werden nicht übertragen, sondern nur lokal in diesem Browser gespeichert.${has ? `<br><button data-act="reset">Alle Daten auf diesem Gerät löschen</button>` : ''}</p>`;
+  <p class="foot">${ico('lock', 13, 2).replace('<svg', '<svg style="display:inline;vertical-align:-2px"')} Ihre Angaben werden nur lokal in diesem Browser gespeichert. Ausnahme: Policen, die Sie freiwillig hochladen, werden zum Auslesen verschlüsselt an einen KI-Dienst übertragen und von uns nicht gespeichert.${has ? `<br><button data-act="reset">Alle Daten auf diesem Gerät löschen</button>` : ''}</p>`;
 }
 function hasData() {
   const d = D();
@@ -658,10 +677,10 @@ function renderItem(id) {
     const per = v.p || it.per, full = S.version === 'voll';
     const pm = isNum(v.a) && per !== 'Monatlich' ? `<span class="permon">${per === 'Einmalig' ? 'nicht monatlich' : '≈ ' + fmtEur(v.a * PERF[per], 2) + ' / Monat'}</span>` : '';
     const due = full && per !== 'Monatlich' ? monthSelect(id, 'm', isNum(v.m) ? v.m : '', 'Fällig im …') : '';
-    const anb = full && it.blk === 'fix' && !it.nis ? `<input type="text" data-id="${id}" data-f="an" data-k="text" value="${esc(v.an || '')}" placeholder="Anbieter (optional)" maxlength="60" aria-label="Anbieter">` : '';
+    const anb = (full && it.blk === 'fix' && !it.nis) || it.doc ? `<input type="text" data-id="${id}" data-f="an" data-k="text" value="${esc(v.an || '')}" placeholder="Anbieter (optional)" maxlength="60" aria-label="Anbieter">` : '';
     const lbl = it.fixedName && !it.custom ? `<label for="in-${id}">${esc(it.label)}</label>` : nameLabel;
     return `<div class="row${filled}${it.custom ? ' name' : ''}" data-row="${id}"><div class="row-main"><div class="row-l">${lbl}${hint}</div>${numInput(id, 'a', v.a, '', false, it.label).replace('<input', `<input id="in-${id}"`)}</div>
-      <div class="row-x"><select data-id="${id}" data-f="p" data-k="text" aria-label="Zahlweise">${PER.map(p => `<option${p === per ? ' selected' : ''}>${p}</option>`).join('')}</select>${due}${anb}${pm}</div></div>`;
+      <div class="row-x"><select data-id="${id}" data-f="p" data-k="text" aria-label="Zahlweise">${PER.map(p => `<option${p === per ? ' selected' : ''}>${p}</option>`).join('')}</select>${due}${anb}${pm}</div>${it.doc ? docBlock(id) : ''}</div>`;
   }
   return '';
 }
@@ -790,6 +809,92 @@ function renderZiele() {
    <div class="field" style="margin-top:18px"><label for="ziele">Was ist Ihnen finanziell am wichtigsten? <span class="opt">(optional)</span></label><textarea id="ziele" data-free="ziele" maxlength="1500" placeholder="z. B. Eigenheim in 5 Jahren, früher in Rente gehen, Kinder absichern …">${esc(d.ziele)}</textarea></div>`;
 }
 
+/* ---------- Policen hochladen & auslesen ---------- */
+const UPL = {}; // laufende Uploads (nur im Speicher)
+let pendingDoc = null;
+function docNote() {
+  return `<div class="note">${ico('camera', 18, 2)}<span><b>Tipp:</b> Pro Vertrag ein Foto oder PDF der Seite mit <b>Versicherer und Beitrag</b> hochladen (Police oder Beitragsrechnung) – wir tragen die Werte für Sie ein. Das Dokument wird nur zum Auslesen an einen KI-Dienst übertragen und von uns nicht gespeichert.</span></div>`;
+}
+function docBlock(id) {
+  const v = D().v[id] || {}, d = v.doc, busy = !!UPL[id];
+  const btn = `<button type="button" class="up${d && d.ok ? ' done' : ''}" data-act="upload" data-id="${id}"${busy ? ' disabled' : ''}>${ico('camera', 16, 2)}${d && d.ok ? 'Anderes Dokument' : 'Police hochladen'}</button>`;
+  let st = '';
+  if (busy) st = `<div class="doc-st load"><span class="spin" aria-hidden="true"></span><span>Wird ausgelesen … das dauert meist 10–30 Sekunden.</span></div>`;
+  else if (d && d.ok) {
+    const det = [d.versicherer, d.vnr && 'Nr. ' + d.vnr, d.tarif].filter(Boolean).map(esc).join(' · ');
+    st = `<div class="doc-st ok">${ico('check', 15, 2.4)}<span>Aus Dokument übernommen${det ? ': <b>' + det + '</b>' : ''} – bitte Werte kurz prüfen.</span></div>`;
+    if (d.passt === false) st += `<div class="doc-st warn">${ico('info', 15, 2)}<span>Das Dokument sieht nach „${esc(d.sparte || 'einer anderen Versicherung')}“ aus – ist das die richtige Zeile?</span></div>`;
+    if (d.hinweis) st += `<div class="doc-st warn">${ico('info', 15, 2)}<span>${esc(d.hinweis)}</span></div>`;
+    if (d.fehlt && d.fehlt.length) st += `<div class="doc-st warn">${ico('info', 15, 2)}<span>Nicht im Dokument gefunden: ${esc(d.fehlt.join(', '))} – bitte selbst ergänzen.</span></div>`;
+  }
+  if (!busy && d && d.err) st += `<div class="doc-st err">${ico('info', 15, 2)}<span>${esc(d.err)}</span></div>`;
+  return `<div class="row-x">${btn}</div>${st}`;
+}
+const DOC_ERR = {
+  too_large: 'Die Datei ist zu groß (PDF höchstens 3 MB). Tipp: nur die Seite mit Beitrag und Versicherer fotografieren.',
+  unsupported: 'Dieses Format wird nicht unterstützt – bitte ein Foto (JPG, PNG) oder eine PDF-Datei wählen.',
+  unreadable: 'Das Dokument konnte nicht ausgelesen werden. Bitte ein scharfes Foto der Seite mit Beitrag und Versicherer hochladen – oder die Werte selbst eintragen.',
+  unauthorized: 'Zugang fehlt – bitte den vollständigen Link Ihres Beraters verwenden.',
+  offline: 'Keine Verbindung – bitte Internet prüfen und erneut versuchen.',
+  timeout: 'Das Auslesen hat zu lange gedauert – bitte erneut versuchen.',
+  default: 'Auslesen ist gerade nicht möglich – bitte später erneut versuchen oder die Werte selbst eintragen.',
+};
+const readB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('read')); r.readAsDataURL(blob); });
+function loadImg(file) {
+  return new Promise((res, rej) => { const url = URL.createObjectURL(file), img = new Image(); img.onload = () => { res(img); setTimeout(() => URL.revokeObjectURL(url), 1000); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); }; img.src = url; });
+}
+// Fotos auf max. 2000 px verkleinern und als JPEG senden: gut lesbar, meist unter 1 MB.
+async function prepFile(file) {
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if (isPdf) { if (file.size > 3 * 1024 * 1024) throw new Error('too_large'); return { type: 'application/pdf', data: await readB64(file) }; }
+  if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(file.name)) throw new Error('unsupported');
+  if (file.size > 40 * 1024 * 1024) throw new Error('too_large');
+  let src;
+  try { src = await createImageBitmap(file); } catch (e) { try { src = await loadImg(file); } catch (e2) { throw new Error('unsupported'); } }
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+  if (!w || !h) throw new Error('unsupported');
+  const k = Math.min(1, 2000 / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(src, 0, 0, c.width, c.height);
+  if (src.close) src.close();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  if (!blob) throw new Error('unsupported');
+  return { type: 'image/jpeg', data: await readB64(blob) };
+}
+function rerenderRow(id) {
+  const row = $(`[data-row="${id}"]`); if (!row) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = renderItem(id); row.replaceWith(tmp.firstElementChild);
+}
+async function processDoc(id, file) {
+  const v = V(id), it = I[id];
+  UPL[id] = true; rerenderRow(id);
+  let err = null, r = null;
+  try {
+    const f = await prepFile(file);
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 120000);
+    let res;
+    try {
+      res = await fetch(POLICE_API, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(ACCESS ? { 'x-finanz-code': ACCESS } : {}) }, body: JSON.stringify({ erwartet: it.label, file: f }) });
+    } catch (e) { throw new Error(e.name === 'AbortError' ? 'timeout' : (navigator.onLine === false ? 'offline' : 'default')); }
+    finally { clearTimeout(t); }
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || (res.status === 413 ? 'too_large' : 'default'));
+    r = j;
+  } catch (e) { err = DOC_ERR[e.message] || DOC_ERR.default; }
+  delete UPL[id];
+  if (r) {
+    const fehlt = [];
+    if (isNum(r.beitrag)) v.a = r.beitrag; else fehlt.push('Beitrag');
+    if (r.zahlweise) v.p = r.zahlweise; else fehlt.push('Zahlweise');
+    if (r.faelligkeitMonat) v.m = r.faelligkeitMonat - 1;
+    if (r.versicherer) v.an = r.versicherer; else fehlt.push('Versicherer');
+    v.doc = { ok: true, err: null, datei: String(file.name || '').slice(0, 80), versicherer: r.versicherer, vnr: r.vertragsnummer, tarif: r.tarif, beginn: r.vertragsbeginn, sparte: r.sparte, passt: r.passtZurErwartung, hinweis: r.hinweis, fehlt, am: new Date().toISOString() };
+  } else {
+    v.doc = Object.assign({}, v.doc || {}, { err });
+  }
+  save(); rerenderRow(id);
+}
+
 /* ---------- Auswertung ---------- */
 function activeIds() {
   const ids = new Set();
@@ -819,7 +924,7 @@ function itemValueText(id) {
     return p.join(' · ') || 'ja (ohne Angaben)';
   }
   if (!isNum(v.a) || v.a === 0) return null;
-  if (it.t === 'cost') { const per = v.p || it.per; return fmtEur(v.a) + (per === 'Monatlich' ? ' / Mon.' : ' ' + per.toLowerCase()) + (isNum(v.m) && per !== 'Monatlich' ? ` (${MON[v.m]})` : ''); }
+  if (it.t === 'cost') { const per = v.p || it.per; return fmtEur(v.a) + (per === 'Monatlich' ? ' / Mon.' : ' ' + per.toLowerCase()) + (isNum(v.m) && per !== 'Monatlich' ? ` (${MON[v.m]})` : '') + (v.an ? ' · ' + v.an : ''); }
   if (it.t === 'event') { const m = v.m ?? it.dm; return fmtEur(v.a) + (m !== undefined && m !== '' ? ` ${it.mlabel} ${MONL[m]}` : ' (Monat fehlt)'); }
   return fmtEur(v.a) + (it.mon ? ' / Mon.' : '');
 }
@@ -903,6 +1008,7 @@ function cells() {
       add(AC, 'D' + it.row, label + ' – Zahlweise', per);
       if (isNum(v.m) && per !== 'Monatlich') add(AC, (it.blk === 'fix' ? 'G' : 'K') + it.row, label + ' – Fälligkeit', MONL[v.m]);
       if (v.an && it.blk === 'fix') add(AC, 'I' + it.row, label + ' – Anbieter', v.an);
+      if (v.doc && v.doc.ok && it.blk === 'fix') { const nt = [v.doc.vnr && 'Vertragsnr. ' + v.doc.vnr, v.doc.tarif && 'Tarif ' + v.doc.tarif, v.doc.beginn && 'Beginn ' + v.doc.beginn.split('-').reverse().join('.')].filter(Boolean).join(' · '); if (nt) add(AC, 'L' + it.row, label + ' – Notiz (aus Police)', nt); }
     } else if (it.t === 'credit') {
       if (!v.on) continue;
       if (it.custom) add(AC, 'B' + it.row, 'Kredit – Bezeichnung', v.n || it.label);
@@ -936,6 +1042,7 @@ function exportJson() {
     stammdaten: stammExport(),
     haushalt: { erwachsene: D().hh.erw ?? null, kinder: D().hh.kinder || 0, wohneigentum: D().hh.eigentum ?? null, einkommenSchwankend: D().hh.schwankend ?? null, kredite: D().hh.kredite ?? null },
     uebersicht: { einnahmenMonat: +t.inc.toFixed(2), ausgabenMonat: +t.exp.toFixed(2), freiMonat: +t.free.toFixed(2), ruecklagen: t.assets, immobilienwert: t.immo, restschulden: t.debt },
+    policen: activeIds().filter(id => (D().v[id] || {}).doc?.ok && isFilled(id)).map(id => { const v = D().v[id]; return { vertrag: itemLabel(id), versicherer: v.an || v.doc.versicherer || null, vertragsnummer: v.doc.vnr || null, tarif: v.doc.tarif || null, vertragsbeginn: v.doc.beginn || null, beitrag: v.a, zahlweise: v.p || I[id].per, faelligkeit: isNum(v.m) ? MONL[v.m] : null, datei: v.doc.datei || null }; }),
     interessen: D().interessen, ziele: D().ziele, anmerkungen: D().notiz,
     excelZellen: cells(),
     rohdaten: { version: S.version, d: D() },
@@ -1084,6 +1191,7 @@ app.addEventListener('click', e => {
     case 'toggle': { const v = V(b.dataset.id); v.on = !v.on; save(); const row = $(`[data-row="${b.dataset.id}"]`); const tmp = document.createElement('div'); tmp.innerHTML = renderCredit(b.dataset.id); row.replaceWith(tmp.firstElementChild); const nb = $(`[data-row="${b.dataset.id}"] .pick`); nb?.focus(); if (v.on) $(`[data-row="${b.dataset.id}"] input`)?.focus(); break; }
     case 'interest': { const d = D(), x = b.dataset.val, i = d.interessen.indexOf(x); i >= 0 ? d.interessen.splice(i, 1) : d.interessen.push(x); save(); const on = i < 0; b.setAttribute('aria-pressed', on); b.closest('.row').classList.toggle('filled', on); $('.box', b).innerHTML = on ? ico('check', 16, 3) : ''; break; }
     case 'ort': { const s = D().st; s.ort = b.dataset.val; s.ortAuto = true; $('#st-ort').value = s.ort; $('#st-ort').classList.remove('invalid'); $('#ort-auto').hidden = false; $$('#plz-chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); const h = $('#plz-help'); if (h.classList.contains('err')) { h.className = 'help'; h.textContent = 'Zu dieser PLZ gehören mehrere Orte – bitte auswählen:'; } save(); break; }
+    case 'upload': pendingDoc = b.dataset.id; $('#docfile').value = ''; $('#docfile').click(); break;
     case 'json': exportJson(); break;
     case 'csv': exportCsv(); break;
     case 'print': window.print(); break;
@@ -1096,6 +1204,7 @@ app.addEventListener('click', e => {
   }
 });
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) importFile(f); });
+$('#docfile').addEventListener('change', e => { const f = e.target.files[0], id = pendingDoc; pendingDoc = null; if (f && id && I[id]) processDoc(id, f); });
 window.addEventListener('hashchange', route);
 route();
 </script>

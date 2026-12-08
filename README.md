@@ -30,3 +30,14 @@ Erster Schritt: Stammdaten (Anrede, Name, PLZ → Ort automatisch, Straße, IBAN
 - Daten bleiben im Browser (localStorage), nichts wird übertragen.
 - Am Ende: JSON-Datei für den Berater, PDF/Druck, CSV „Excel-Übertrag“ (Blatt + Zelle der Vorlage V37.1).
 - Optional: `?berater=Max%20Muster` zeigt „Vorbereitet von …“ an.
+
+## Policen hochladen (`api/police.js`)
+
+Bei Versicherungen und Vorsorgeverträgen kann der Kunde je Vertrag ein Foto oder PDF hochladen.
+Claude liest Versicherer, Beitrag, Zahlweise, Fälligkeit, Vertragsnummer und Tarif aus und trägt sie ein.
+Fotos werden im Browser auf max. 2000 px verkleinert; PDFs höchstens 3 MB. Dokumente werden nicht gespeichert.
+
+- `ANTHROPIC_API_KEY` – wie beim Objekt-Checker (Pflicht)
+- `FINANZ_CODE` – optionaler Zugangscode. Gesetzt: Kundenlink mit `?code=…` verschicken, sonst ist der Upload gesperrt.
+- `POLICE_MODEL` – optional, Standard `claude-opus-5-5`
+- Status prüfen: `/api/police` im Browser öffnen.
