@@ -181,6 +181,49 @@ input::placeholder,textarea::placeholder{color:#9AA8BC}
 .danger{color:var(--err)!important}
 .print-only{display:none}
 
+/* Gehalt & Rechner */
+.g-row{padding:14px 13px}
+.g-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.g-top .num{width:auto}
+.g-lbl{font-size:12.5px;color:var(--muted);font-weight:600;margin:12px 0 5px}
+.g-top .g-lbl{margin-top:0}
+.seg.sm{gap:6px}.seg.sm button{min-width:44px;padding:9px 6px;font-size:14.5px;border-radius:10px}
+.g-2c{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-2c .seg{gap:6px;flex-wrap:nowrap}.g-2c .seg button{min-width:0;padding:10px 4px;font-size:14px}
+.g-src{margin-top:4px;min-height:0}.g-src .src{margin-left:0}
+.calc{background:var(--soft);border-radius:12px;padding:11px 12px;margin-top:12px;font-size:13.5px}
+.calc-h{font-weight:700;font-size:13px;margin:0 0 6px;color:#3B4B63}
+.calc dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 12px}
+.calc dt{color:#3B4B63}.calc dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.calc .tot{font-weight:700;border-top:1px solid var(--line);padding-top:5px;margin-top:3px;color:var(--ink)}
+.calc .help{margin-top:7px}
+.calc .mini-b{margin-top:8px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.src{display:inline-block;font-size:11px;font-weight:700;color:var(--teal);background:#E6F6F3;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.src.calc-b{color:var(--brand);background:#EEF4FC}
+
+/* Notiz je Schritt */
+.snote{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.snote summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--brand);display:flex;align-items:center;gap:7px;list-style:none}
+.snote summary::-webkit-details-marker{display:none}
+.snote summary .opt{margin-left:2px}
+.snote textarea{margin-top:10px;min-height:80px;font-size:15px}
+.sum-note{font-size:13px;color:#3B4B63;background:#FFF8E6;border-radius:10px;padding:8px 10px;margin:8px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Kontoauszug */
+.drop{border:2px dashed #9DB7DA;background:#F4F8FD;border-radius:16px;padding:18px 14px;text-align:center}
+.drop p{margin:6px 0 12px;color:#3B4B63;font-size:14px}
+.drop .btn{background:var(--brand);color:#fff;padding:12px 18px;font-size:15px}
+.drop .btn:hover{background:var(--brand-d)}
+.drop .btn:disabled{opacity:.6;cursor:wait}
+.k-list{margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.k-list li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.k-list li:last-child{border-bottom:0}
+.k-list span{color:#3B4B63;min-width:0;overflow-wrap:anywhere}.k-list b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.k-list small{display:block;color:var(--muted);font-size:12px}
+.k-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.k-act button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--brand)}
+.k-act button.danger{color:var(--err)}
+
 @media (max-width:480px){
   .wrap{width:calc(100% - 20px);padding-top:22px}
   .card{padding:20px 14px 16px;border-radius:20px}
@@ -189,13 +232,13 @@ input::placeholder,textarea::placeholder{color:#9AA8BC}
   .interests{grid-template-columns:1fr}
   .profile h1{font-size:23px}
 }
-@media (max-width:360px){.row-main{flex-wrap:wrap}.num{width:100%}.cr-f{grid-template-columns:1fr}}
+@media (max-width:360px){.row-main{flex-wrap:wrap}.num{width:100%}.cr-f,.g-top,.g-2c{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
   body{background:#fff}.bg,.nav,.noprint,.meta,.progress,.mini{display:none!important}
   .wrap{width:100%;padding:0}.card{box-shadow:none;padding:0;animation:none}
   .print-only{display:block}.kpi.main{background:#fff!important;color:var(--ink);border:1.5px solid var(--ink)}
-  .kpi.main span{color:var(--muted)}.sum-s{break-inside:avoid}
+  .kpi.main span{color:var(--muted)}.sum-s{break-inside:avoid}.sum-note{background:#fff;border:1px solid var(--line)}
 }
 </style>
 </head>
@@ -203,6 +246,7 @@ input::placeholder,textarea::placeholder{color:#9AA8BC}
 <div class="bg" aria-hidden="true"></div>
 <main id="app" class="wrap"></main>
 <input type="file" id="file" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">
+<input type="file" id="kontofile" accept="image/*,application/pdf,.pdf,.heic,.heif" multiple class="sr" tabindex="-1" aria-hidden="true">
 <input type="file" id="docfile" accept="image/*,application/pdf,.pdf,.heic,.heif" class="sr" tabindex="-1" aria-hidden="true">
 
 <script>
@@ -225,6 +269,7 @@ const PARAMS = new URLSearchParams(location.search);
 const BERATER = (PARAMS.get('berater') || '').trim().slice(0, 80);
 const ACCESS = (PARAMS.get('code') || '').slice(0, 100); // optionaler Zugangscode für /api/police
 const POLICE_API = '/api/police';
+const KONTO_API = '/api/konto';
 
 /* ---------- Icons ---------- */
 const P = {
@@ -261,6 +306,7 @@ const P = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
   play: '<path d="M7 4l12 8-12 8V4z"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  bank: '<path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/>',
   gift: '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8"/><path d="M12 8v13"/><path d="M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/>',
 };
 const ico = (n, s = 22, w = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
@@ -271,8 +317,8 @@ const def = o => (I[o.id] = o, o.id);
 const AL = 'Ausgangslage', EC = 'Einnahmencheck', AC = 'Ausgabencheck', VA = 'Vermögen & Absicherung';
 
 // Einkommen
-def({ id: 'netto1', t: 'money', label: 'Ihr Nettogehalt', hint: 'Auszahlungsbetrag laut Gehaltsabrechnung', cell: [AL, 'C15'], inc: true, mon: true });
-def({ id: 'netto2', t: 'money', label: 'Nettogehalt Partner:in', hint: 'Auszahlungsbetrag laut Gehaltsabrechnung', cell: [AL, 'C16'], inc: true, mon: true, when: d => d.hh.erw === 2 });
+def({ id: 'netto1', t: 'money', label: 'Ihr Nettogehalt', gl: 'Ihr Gehalt', hint: 'Auszahlungsbetrag laut Gehaltsabrechnung', cell: [AL, 'C15'], inc: true, mon: true });
+def({ id: 'netto2', t: 'money', label: 'Nettogehalt Partner:in', gl: 'Gehalt Partner:in', hint: 'Auszahlungsbetrag laut Gehaltsabrechnung', cell: [AL, 'C16'], inc: true, mon: true, when: d => d.hh.erw === 2 });
 const INC = [
   ['ein_neben', 'Nebenjob / Minijob / Werkstudent', 10, 'Auch unregelmäßig – als Monatsschnitt'],
   ['ein_selbst', 'Selbstständige Tätigkeit / Freelance', 11, 'Durchschnitt der letzten 12 Monate'],
@@ -439,6 +485,7 @@ const INTERESTS = ['Versicherungen optimieren', 'Strom & Gas günstiger', 'Handy
 /* ---------- Schritte ---------- */
 const STEPS = {
   stamm: { title: 'Persönliche Daten', icon: 'user', min: 2, intro: 'Damit wir Ihre Unterlagen richtig zuordnen können. Die Postleitzahl ergänzt den Ort automatisch.', render: renderStamm, validate: validateStamm },
+  konto: { title: 'Kontoauszug hochladen', icon: 'bank', min: 2, intro: 'Optional und zeitsparend: Laden Sie den Auszug Ihres Girokontos vom letzten Monat hoch. Wir erfassen Kontostand, Einnahmen und Ausgaben (z. B. Lebensmittel, Abos, Versicherungen) und tragen sie in den nächsten Schritten ein – Sie prüfen und korrigieren dort.', render: renderKonto },
   haushalt: { title: 'Ihr Haushalt', icon: 'home', min: 1, intro: 'Ein paar Eckdaten – daraus ergeben sich Vergleichswerte und die passende Reserve.', render: renderHaushalt },
   k_ein: { title: 'Einkommen', icon: 'wallet', min: 1, intro: 'Was kommt monatlich netto rein? Leer lassen, was nicht zutrifft.', groups: [[null, ['netto1', 'netto2', 'ein_neben', 'ein_selbst', 'ein_rente', 'ein_sonst']]], extra: kindergeldNote },
   k_verm: { title: 'Rücklagen & Konten', icon: 'piggy', min: 1, intro: 'Aktuelle Kontostände – ein grober Wert genügt.', groups: [[null, ['rl_giro', 'rl_tages', 'rl_depot', 'rl_bauspar', 'rl_sonst']]] },
@@ -463,13 +510,13 @@ const STEPS = {
   summary: { title: 'Geschafft – Ihre Übersicht', icon: 'check', min: 1, intro: '', render: renderSummary, isSummary: true },
 };
 const FLOW = {
-  kurz: ['stamm', 'haushalt', 'k_ein', 'k_verm', 'kredite', 'k_vertr', 'k_vers', 'k_alltag', 'summary'],
-  voll: ['stamm', 'haushalt', 'v_ein', 'v_ag', 'v_tr', 'v_ver', 'v_verm', 'kredite', 'v_wohn', 'v_komm', 'v_vers', 'v_vors', 'v_mob', 'v_alltag', 'v_str', 'v_ziele', 'summary'],
+  kurz: ['stamm', 'haushalt', 'konto', 'k_ein', 'k_verm', 'kredite', 'k_vertr', 'k_vers', 'k_alltag', 'summary'],
+  voll: ['stamm', 'haushalt', 'konto', 'v_ein', 'v_ag', 'v_tr', 'v_ver', 'v_verm', 'kredite', 'v_wohn', 'v_komm', 'v_vers', 'v_vors', 'v_mob', 'v_alltag', 'v_str', 'v_ziele', 'summary'],
 };
 const VNAME = { kurz: 'Schnell-Check', voll: 'Ausführliche Analyse' };
 
 /* ---------- Zustand ---------- */
-const fresh = () => ({ version: null, step: 0, updated: null, d: { st: {}, hh: { kinder: 0 }, v: {}, interessen: [], ziele: '', notiz: '' } });
+const fresh = () => ({ version: null, step: 0, updated: null, d: { st: {}, hh: { kinder: 0 }, v: {}, interessen: [], ziele: '', notiz: '', notes: {}, konto: null } });
 let S = load();
 function load() {
   try {
@@ -485,6 +532,9 @@ function normalize(j) {
   d.hh = Object.assign({ kinder: 0 }, d.hh || {});
   d.v = d.v && typeof d.v === 'object' ? d.v : {};
   d.interessen = Array.isArray(d.interessen) ? d.interessen.filter(x => INTERESTS.includes(x)) : [];
+  const n = d.notes && typeof d.notes === 'object' ? d.notes : {};
+  d.notes = {}; for (const k in n) if (STEPS[k] && typeof n[k] === 'string') d.notes[k] = n[k].slice(0, 1000);
+  d.konto = d.konto && typeof d.konto === 'object' && d.konto.ok ? d.konto : null;
   return { version: FLOW[j.version] ? j.version : null, step: Number.isInteger(j.step) ? j.step : 0, updated: j.updated || null, d };
 }
 let saveT;
@@ -577,8 +627,15 @@ const checkMail = s => !s || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
 let PLZ = null, plzState = 'loading';
 fetch('plz.json', { cache: 'force-cache' })
   .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
-  .then(j => { PLZ = j; plzState = 'ok'; if ($('#st-plz')) updatePlz(false); })
+  .then(j => { PLZ = j; plzState = 'ok'; if ($('#st-plz')) updatePlz(false); $$('[data-gehalt]').forEach(el => updateGehalt(el.dataset.gehalt)); })
   .catch(() => { plzState = 'fail'; if ($('#st-plz')) updatePlz(false); });
+
+let REG = null; // PLZ-Bereiche: Kirchensteuer 8 % (Bayern, Baden-Württemberg), Pflegeversicherung Sachsen
+function region(plz) {
+  if (!PLZ) return { k8: false, sn: false };
+  if (!REG) { const set = k => new Set(typeof PLZ[k] === 'string' ? PLZ[k].split(',') : []); REG = { k8: set('_k8'), sn: set('_sn') }; }
+  return { k8: REG.k8.has(plz), sn: REG.sn.has(plz) };
+}
 
 /* ---------- Render: Rahmen ---------- */
 const app = $('#app');
@@ -614,7 +671,7 @@ function renderStart() {
     <li>Version wählen und Schritt für Schritt ausfüllen – leere Felder bedeuten „trifft nicht zu“.</li>
     <li>Alles wird automatisch auf diesem Gerät gespeichert. Sie können jederzeit pausieren.</li>
     <li>Am Ende erhalten Sie eine Übersicht und eine Datei für Ihr Beratungsgespräch.</li></ol></section>
-  <p class="foot">${ico('lock', 13, 2).replace('<svg', '<svg style="display:inline;vertical-align:-2px"')} Ihre Angaben werden nur lokal in diesem Browser gespeichert. Ausnahme: Policen, die Sie freiwillig hochladen, werden zum Auslesen verschlüsselt an einen KI-Dienst übertragen und von uns nicht gespeichert.${has ? `<br><button data-act="reset">Alle Daten auf diesem Gerät löschen</button>` : ''}</p>`;
+  <p class="foot">${ico('lock', 13, 2).replace('<svg', '<svg style="display:inline;vertical-align:-2px"')} Ihre Angaben werden nur lokal in diesem Browser gespeichert. Ausnahme: Policen und Kontoauszüge, die Sie freiwillig hochladen, werden zum Auslesen verschlüsselt an einen KI-Dienst übertragen und von uns nicht gespeichert.${has ? `<br><button data-act="reset">Alle Daten auf diesem Gerät löschen</button>` : ''}</p>`;
 }
 function hasData() {
   const d = D();
@@ -634,13 +691,29 @@ function renderStepView() {
      <div class="step-h"><span class="li">${ico(stp.icon, 22)}</span><h2 tabindex="-1">${esc(stp.title)}</h2></div>
      ${stp.intro ? `<p class="intro">${esc(stp.intro)}</p>` : '<div style="height:12px"></div>'}
      <div id="body">${body}</div>
+     ${stp.isSummary ? '' : noteBox(key)}
    </section>
    <div class="nav noprint">
      <button class="btn btn-s" data-act="back" aria-label="Zurück">${ico('left', 20, 2.2)}<span>${S.step === 0 ? 'Start' : 'Zurück'}</span></button>
      ${stp.isSummary ? `<button class="btn btn-p" data-act="home">Zur Startseite</button>` : `<button class="btn btn-p" data-act="next">${S.step === flow.length - 2 ? 'Zur Übersicht' : 'Weiter'} ${ico('right', 20, 2.2)}</button>`}
    </div>`;
+  const gs = $$('[data-gehalt]', app); if (gs.length) { gs.forEach(el => updateGehalt(el.dataset.gehalt)); save(); }
   const h = $('h2', app); if (h) h.focus({ preventScroll: true });
   if (key === 'stamm') updatePlz(false, true);
+}
+
+const NOTE_PH = {
+  stamm: 'z. B. Umzug geplant, neue Bankverbindung ab nächstem Monat …',
+  haushalt: 'z. B. Nachwuchs erwartet, Kind zieht bald aus, Trennung …',
+  konto: 'z. B. Auszug enthält eine einmalige Ausgabe, zweites Konto bei einer anderen Bank …',
+  k_ein: 'z. B. Gehaltserhöhung ab März, befristeter Vertrag, Elternzeit geplant …', v_ein: 'z. B. Gehaltserhöhung ab März, befristeter Vertrag, Elternzeit geplant …',
+  kredite: 'z. B. Zinsbindung endet 2027, Sondertilgung möglich …',
+  k_vers: 'z. B. Versicherung bewusst gekündigt, Vertrag läuft über den Arbeitgeber …', v_vers: 'z. B. Versicherung bewusst gekündigt, Vertrag läuft über den Arbeitgeber …',
+};
+function noteBox(key) {
+  const t = D().notes[key] || '';
+  return `<details class="snote noprint"${t ? ' open' : ''}><summary>${ico('edit', 16, 2)} Notiz zu diesem Schritt <span class="opt">(optional)</span></summary>
+    <textarea data-note="${key}" maxlength="1000" aria-label="Notiz zu diesem Schritt" placeholder="${esc(NOTE_PH[key] || 'Kleine Infos, die für die Beratung wichtig sind …')}">${esc(t)}</textarea></details>`;
 }
 
 /* ---------- Render: Posten ---------- */
@@ -651,6 +724,8 @@ function renderGroups(stp) {
     return (t ? `<div class="group-t">${esc(t)}</div>` : '') + rows;
   }).join('') + `<p class="help" style="margin-top:14px">Leer gelassen = trifft nicht zu. Beträge mit Komma, z. B. 49,90.</p>`;
 }
+const SRC = { konto: 'aus Kontoauszug', gehalt: 'berechnet' };
+const srcBadge = v => v && SRC[v.src] ? `<span class="src${v.src === 'gehalt' ? ' calc-b' : ''}">${SRC[v.src]}</span>` : '';
 const isFilled = id => {
   const it = I[id], v = D().v[id] || {};
   if (it.t === 'credit') return !!v.on;
@@ -662,8 +737,9 @@ function numInput(id, f, val, cls = '', neg = false, aria = '') {
 const monthSelect = (id, f, val, first) => `<select data-id="${id}" data-f="${f}" data-k="int" aria-label="Monat"><option value="">${first}</option>${MONL.map((m, i) => `<option value="${i}"${val === i ? ' selected' : ''}>${m}</option>`).join('')}</select>`;
 function renderItem(id) {
   const it = I[id], v = D().v[id] || {};
-  const nameLabel = it.custom ? `<input type="text" data-id="${id}" data-f="n" data-k="text" value="${esc(v.n || '')}" placeholder="${esc(it.label)} – Bezeichnung" maxlength="60" aria-label="Bezeichnung">` : `<label for="in-${id}">${esc(it.label)}</label>`;
-  const hint = it.hint ? `<small>${esc(it.hint)}</small>` : '';
+  if (id === 'netto1' || id === 'netto2') return renderGehalt(id);
+  const nameLabel = it.custom ? `<input type="text" data-id="${id}" data-f="n" data-k="text" value="${esc(v.n || '')}" placeholder="${esc(it.label)} – Bezeichnung" maxlength="60" aria-label="Bezeichnung">` : `<label for="in-${id}">${esc(it.label)}${srcBadge(v)}</label>`;
+  const hint = (it.hint ? `<small>${esc(it.hint)}</small>` : '') + (it.custom && srcBadge(v) ? `<small>${srcBadge(v)}</small>` : '');
   const filled = isFilled(id) ? ' filled' : '';
   if (it.t === 'credit') return renderCredit(id);
   if (it.t === 'money') {
@@ -680,7 +756,7 @@ function renderItem(id) {
     const pm = isNum(v.a) && per !== 'Monatlich' ? `<span class="permon">${per === 'Einmalig' ? 'nicht monatlich' : '≈ ' + fmtEur(v.a * PERF[per], 2) + ' / Monat'}</span>` : '';
     const due = full && per !== 'Monatlich' ? monthSelect(id, 'm', isNum(v.m) ? v.m : '', 'Fällig im …') : '';
     const anb = (full && it.blk === 'fix' && !it.nis) || it.doc ? `<input type="text" data-id="${id}" data-f="an" data-k="text" value="${esc(v.an || '')}" placeholder="Anbieter (optional)" maxlength="60" aria-label="Anbieter">` : '';
-    const lbl = it.fixedName && !it.custom ? `<label for="in-${id}">${esc(it.label)}</label>` : nameLabel;
+    const lbl = it.fixedName && !it.custom ? `<label for="in-${id}">${esc(it.label)}${srcBadge(v)}</label>` : nameLabel;
     return `<div class="row${filled}${it.custom ? ' name' : ''}" data-row="${id}"><div class="row-main"><div class="row-l">${lbl}${hint}</div>${numInput(id, 'a', v.a, '', false, it.label).replace('<input', `<input id="in-${id}"`)}</div>
       <div class="row-x"><select data-id="${id}" data-f="p" data-k="text" aria-label="Zahlweise">${PER.map(p => `<option${p === per ? ' selected' : ''}>${p}</option>`).join('')}</select>${due}${anb}${pm}</div>${it.doc ? docBlock(id) : ''}</div>`;
   }
@@ -688,7 +764,7 @@ function renderItem(id) {
 }
 function renderCredit(id) {
   const it = I[id], v = D().v[id] || {}, full = S.version === 'voll';
-  const head = `<button class="pick" type="button" data-act="toggle" data-id="${id}" aria-pressed="${!!v.on}"><span class="box">${v.on ? ico('check', 16, 3) : ''}</span><span class="row-l"><span class="rl">${esc(it.custom ? (v.n || it.label) : it.label)}</span>${v.on && isNum(v.rate) && v.rate > 0 ? `<small>${fmtEur(v.rate)} / Monat</small>` : ''}</span></button>`;
+  const head = `<button class="pick" type="button" data-act="toggle" data-id="${id}" aria-pressed="${!!v.on}"><span class="box">${v.on ? ico('check', 16, 3) : ''}</span><span class="row-l"><span class="rl">${esc(it.custom ? (v.n || it.label) : it.label)}${srcBadge(v)}</span>${v.on && isNum(v.rate) && v.rate > 0 ? `<small>${fmtEur(v.rate)} / Monat</small>` : ''}</span></button>`;
   if (!v.on) return `<div class="row" data-row="${id}">${head}</div>`;
   const z = v.z, zc = isNum(z) && z > 0 ? (z < 4 ? ['good', 'Günstiger Zins – kann stehen bleiben'] : z <= 6 ? ['mid', 'Mittlerer Zins – prüfen lohnt sich'] : ['bad', 'Hoher Zins – Umschuldung prüfen']) : null;
   const f = (lbl, field, cls, opt) => `<div><div class="lbl">${lbl}${opt ? ' <span class="opt">(falls bekannt)</span>' : ''}</div>${numInput(id, field, v[field], cls, false, lbl)}</div>`;
@@ -846,7 +922,7 @@ function loadImg(file) {
   return new Promise((res, rej) => { const url = URL.createObjectURL(file), img = new Image(); img.onload = () => { res(img); setTimeout(() => URL.revokeObjectURL(url), 1000); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); }; img.src = url; });
 }
 // Fotos auf max. 2000 px verkleinern und als JPEG senden: gut lesbar, meist unter 1 MB.
-async function prepFile(file) {
+async function prepFile(file, maxDim = 2000, quality = 0.85) {
   const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
   if (isPdf) { if (file.size > 3 * 1024 * 1024) throw new Error('too_large'); return { type: 'application/pdf', data: await readB64(file) }; }
   if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(file.name)) throw new Error('unsupported');
@@ -855,11 +931,11 @@ async function prepFile(file) {
   try { src = await createImageBitmap(file); } catch (e) { try { src = await loadImg(file); } catch (e2) { throw new Error('unsupported'); } }
   const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
   if (!w || !h) throw new Error('unsupported');
-  const k = Math.min(1, 2000 / Math.max(w, h));
+  const k = Math.min(1, maxDim / Math.max(w, h));
   const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
   const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(src, 0, 0, c.width, c.height);
   if (src.close) src.close();
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', quality));
   if (!blob) throw new Error('unsupported');
   return { type: 'image/jpeg', data: await readB64(blob) };
 }
@@ -886,6 +962,7 @@ async function processDoc(id, file) {
   delete UPL[id];
   if (r) {
     const fehlt = [];
+    delete v.src;
     if (isNum(r.beitrag)) v.a = r.beitrag; else fehlt.push('Beitrag');
     if (r.zahlweise) v.p = r.zahlweise; else fehlt.push('Zahlweise');
     if (r.faelligkeitMonat) v.m = r.faelligkeitMonat - 1;
@@ -897,11 +974,279 @@ async function processDoc(id, file) {
   save(); rerenderRow(id);
 }
 
+/* ---------- Brutto-Netto-Schätzung (Lohnsteuertarif & Sozialversicherung 2026) ---------- */
+const TAX = { gfb: 12348, wk: 1230, sa: 36, ebII: 4260, ebKind: 240, kfb: 9756, soliFrei: 20350, w1: 14071, w2: 34939, w3: 222260,
+  bbgKV: 5812.5, bbgRV: 8450, mini: 603, midi: 2000, kv: 0.073, kvErm: 0.07, zus: 0.0145, rv: 0.093, av: 0.013 };
+function est(x) { // Einkommensteuertarif § 32a EStG 2026
+  x = Math.floor(x);
+  if (x <= 12348) return 0;
+  if (x <= 17799) { const y = (x - 12348) / 1e4; return Math.floor((914.51 * y + 1400) * y); }
+  if (x <= 69878) { const z = (x - 17799) / 1e4; return Math.floor((173.10 * z + 2397) * z + 1034.87); }
+  if (x <= 277825) return Math.floor(0.42 * x - 11135.63);
+  return Math.floor(0.45 * x - 19470.38);
+}
+function up56(zx) { return Math.max(2 * (est(zx * 1.25) - est(zx * 0.75)), Math.floor(zx * 0.14)); }
+function mst56(x) { // Steuerklassen V und VI (Programmablaufplan)
+  const { w1, w2, w3 } = TAX;
+  if (x > w2) { let st = up56(w2); return x > w3 ? st + (w3 - w2) * 0.42 + (x - w3) * 0.45 : st + (x - w2) * 0.42; }
+  let st = up56(x);
+  if (x > w1) { const hoch = up56(w1) + (x - w1) * 0.42; if (hoch < st) st = hoch; }
+  return Math.floor(st);
+}
+const lstJahr = (zve, skl) => skl === 'III' ? 2 * est(zve / 2) : (skl === 'V' || skl === 'VI') ? mst56(zve) : est(zve);
+// o: {b: Brutto/Monat, skl, kist:'Ja'|'Nein', ksatz: 0.08|0.09, kv:'gesetzlich'|'privat', pkv: Beitrag/Monat, kinder, sachsen}
+function calcNetto(o) {
+  const B = o.b, skl = o.skl, T = TAX;
+  if (!(B > 0) || !skl) return null;
+  const k = Math.max(0, Math.min(o.kinder || 0, 12));
+  const pvAN = (o.sachsen ? 0.023 : 0.018) + (k === 0 ? 0.006 : -0.0025 * Math.max(0, Math.min(k, 5) - 1));
+  const r = { b: B, lst: 0, soli: 0, kist: 0, rv: 0, av: 0, kv: 0, pv: 0, zuschuss: 0, hinweis: '' };
+  if (B <= T.mini) { // Minijob: pauschal versteuert, RV-Eigenanteil 3,6 %
+    r.rv = Math.round(B * 0.036 * 100) / 100; r.sv = r.rv; r.netto = B - r.rv; r.minijob = true;
+    r.hinweis = 'Minijob: pauschal versteuert, RV-Eigenanteil 3,6 % (falls nicht befreit).'; return r;
+  }
+  const basis = B < T.midi ? T.midi / (T.midi - T.mini) * (B - T.mini) : B; // Übergangsbereich
+  const priv = o.kv === 'privat';
+  const rvB = Math.min(basis, T.bbgRV), kvB = Math.min(basis, T.bbgKV);
+  r.rv = rvB * T.rv; r.av = rvB * T.av;
+  const pkv = priv && o.pkv > 0 ? o.pkv : 0;
+  if (!priv) { r.kv = kvB * (T.kv + T.zus); r.pv = kvB * pvAN; }
+  else r.zuschuss = Math.min(pkv / 2, T.bbgKV * (T.kv + T.zus + 0.018));
+  // Lohnsteuer (Jahresbetrachtung)
+  const J = B * 12, six = skl === 'VI';
+  const vspRV = Math.min(J, T.bbgRV * 12) * T.rv;
+  const vspKV = priv ? Math.max(0, (pkv - r.zuschuss) * 12)
+    : Math.min(J, T.bbgKV * 12) * (T.kvErm + T.zus + pvAN) + Math.min(J, T.bbgRV * 12) * T.av;
+  const vsp = vspRV + Math.max(vspKV, Math.min(J * 0.12, skl === 'III' ? 3000 : 1900));
+  const eb = skl === 'II' ? T.ebII + T.ebKind * Math.max(0, k - 1) : 0;
+  const zve = Math.max(0, Math.floor(J - (six ? 0 : T.wk + T.sa) - vsp - eb));
+  const lst = lstJahr(zve, skl);
+  const kf = skl === 'III' ? 1 : (skl === 'V' || six) ? 0 : 0.5;
+  const lstK = kf && k ? lstJahr(Math.max(0, zve - k * kf * T.kfb), skl) : lst;
+  const frei = skl === 'III' ? 2 * T.soliFrei : T.soliFrei;
+  const soli = lstK <= frei ? 0 : Math.min(lstK * 0.055, (lstK - frei) * 0.119);
+  const kist = o.kist === 'Ja' ? lstK * (o.ksatz || 0.09) : 0;
+  r.lst = lst / 12; r.soli = soli / 12; r.kist = kist / 12;
+  if (B < T.midi) r.hinweis = 'Übergangsbereich (Midijob): reduzierte Sozialabgaben berücksichtigt.';
+  const rd = x => Math.round(x * 100) / 100;
+  for (const f of ['lst', 'soli', 'kist', 'rv', 'av', 'kv', 'pv', 'zuschuss']) r[f] = rd(r[f]);
+  r.sv = rd(r.rv + r.av + r.kv + r.pv);
+  r.netto = rd(B - r.lst - r.soli - r.kist - r.sv + r.zuschuss);
+  return r;
+}
+
+const SKL = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const isGehalt = id => id === 'netto1' || id === 'netto2';
+function gehaltCalc(id) {
+  const v = D().v[id] || {};
+  if (!(isNum(v.b) && v.b > 0) || !SKL.includes(v.skl)) return null;
+  const reg = region(D().st.plz || '');
+  return calcNetto({ b: v.b, skl: v.skl, kist: v.kist, ksatz: reg.k8 ? 0.08 : 0.09, kv: v.kv || 'gesetzlich', pkv: v.pkv, kinder: D().hh.kinder || 0, sachsen: reg.sn });
+}
+function calcBox(id) {
+  const v = D().v[id] || {}, r = gehaltCalc(id);
+  if (!r) return isNum(v.b) && v.b > 0 ? `<div class="calc"><span class="help" style="margin:0">Steuerklasse wählen – dann schätzen wir Netto, Lohn- und Kirchensteuer.</span></div>` : '';
+  const reg = region(D().st.plz || ''), m = x => '− ' + fmtEur(x, 2), rows = [];
+  if (r.minijob) rows.push(['Rentenversicherung (3,6 %)', m(r.rv)]);
+  else {
+    rows.push(['Lohnsteuer', m(r.lst)]);
+    if (r.soli > 0) rows.push(['Solidaritätszuschlag', m(r.soli)]);
+    if (v.kist === 'Ja') rows.push([`Kirchensteuer (${reg.k8 ? 8 : 9} %)`, m(r.kist)]);
+    if (r.kv || r.pv) rows.push(['Kranken- &amp; Pflegeversicherung', m(r.kv + r.pv)]);
+    rows.push(['Renten- &amp; Arbeitslosenversicherung', m(r.rv + r.av)]);
+    if (r.zuschuss > 0) rows.push(['Arbeitgeberzuschuss zur PKV', '+ ' + fmtEur(r.zuschuss, 2)]);
+  }
+  const diff = isNum(v.a) && v.a > 0 && v.src !== 'gehalt' && Math.abs(v.a - r.netto) > Math.max(50, r.netto * 0.05);
+  return `<div class="calc"><div class="calc-h">Schätzung aus Ihrem Brutto</div><dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt class="tot">Netto ca.</dt><dd class="tot">${fmtEur(r.netto, 2)}</dd></dl>
+    ${diff ? `<div class="help warn">Ihr eingetragenes Netto weicht ab – das ist normal bei Zulagen, Dienstwagen, Betriebsrente oder Freibeträgen.</div><button type="button" class="mini-b" data-act="usenet" data-id="${id}">Schätzung übernehmen</button>` : ''}
+    <div class="help">${r.hinweis ? esc(r.hinweis) + ' ' : ''}Vereinfachte Schätzung (Tarif 2026) – maßgeblich ist Ihre Gehaltsabrechnung.</div></div>`;
+}
+function renderGehalt(id) {
+  const it = I[id], v = D().v[id] || {}, kv = v.kv || 'gesetzlich';
+  const seg = (f, vals, cur, cls = '') => `<div class="seg ${cls}" role="group">${vals.map(x => `<button type="button" data-act="vseg" data-id="${id}" data-f="${f}" data-val="${x}" aria-pressed="${cur === x}"${x === 'gesetzlich' ? ' aria-label="gesetzlich"' : ''}>${x === 'gesetzlich' ? 'gesetzl.' : x}</button>`).join('')}</div>`;
+  return `<div class="row g-row${isFilled(id) ? ' filled' : ''}" data-row="${id}" data-gehalt="${id}">
+    <div class="row-l"><span class="rl">${esc(it.gl)}</span><small>Steht auf der Gehaltsabrechnung. Kein Gehalt? Einfach leer lassen.</small></div>
+    <div class="g-top">
+      <div><div class="g-lbl">Brutto / Monat</div>${numInput(id, 'b', v.b, '', false, it.gl + ' brutto')}</div>
+      <div><div class="g-lbl"><label for="in-${id}">Netto / Monat</label></div>${numInput(id, 'a', v.a, '', false, it.gl + ' netto').replace('<input', `<input id="in-${id}"`)}<div data-srcb class="g-src">${srcBadge(v)}</div></div>
+    </div>
+    <div class="g-lbl">Steuerklasse <span class="opt">· I ledig · II alleinerziehend · III/V oder IV verheiratet · VI Zweitjob</span></div>${seg('skl', SKL, v.skl, 'sm')}
+    <div class="g-2c">
+      <div><div class="g-lbl">Kirchensteuer</div>${seg('kist', ['Ja', 'Nein'], v.kist)}</div>
+      <div><div class="g-lbl">Krankenversicherung</div>${seg('kv', ['gesetzlich', 'privat'], kv)}</div>
+    </div>
+    ${kv === 'privat' ? `<div class="row-main" style="margin-top:10px"><div class="row-l"><span class="g-lbl" style="display:block;margin:0">PKV-Beitrag gesamt / Monat</span><small>vor Arbeitgeberzuschuss</small></div>${numInput(id, 'pkv', v.pkv, '', false, 'PKV-Beitrag')}</div>` : ''}
+    <div data-calc>${calcBox(id)}</div>
+  </div>`;
+}
+// Netto (wenn leer oder berechnet) und Abzüge auf der Gehaltsabrechnung nachziehen
+function updateGehalt(id, fill = true) {
+  if (!visible(id)) return;
+  const v = V(id), r = gehaltCalc(id);
+  if (fill) {
+    if (r && (!isNum(v.a) || v.a === 0 || v.src === 'gehalt')) { v.a = r.netto; v.src = 'gehalt'; }
+    else if (!r && v.src === 'gehalt') { delete v.a; delete v.src; }
+  }
+  syncAbzuege();
+  const row = $(`[data-row="${id}"]`);
+  if (!row) return;
+  const inp = $(`#in-${id}`, row); if (inp && document.activeElement !== inp) inp.value = fmtNum(v.a, true);
+  $('[data-calc]', row).innerHTML = calcBox(id);
+  $('[data-srcb]', row).innerHTML = srcBadge(v);
+  row.classList.toggle('filled', isFilled(id));
+}
+function syncAbzuege() {
+  const d = D(), ids = ['netto1', 'netto2'].filter(visible), rs = ids.map(id => [id, gehaltCalc(id)]).filter(x => x[1]);
+  const kist = rs.reduce((a, [, r]) => a + r.kist, 0), kvpv = rs.reduce((a, [, r]) => a + r.kv + r.pv, 0);
+  const pkv = rs.reduce((a, [id]) => { const v = d.v[id]; return a + (v.kv === 'privat' && isNum(v.pkv) ? v.pkv : 0); }, 0);
+  const set = (fid, val) => {
+    const v = V(fid);
+    if (isNum(v.a) && v.a !== 0 && v.src !== 'gehalt') return; // eigene Angabe bleibt
+    if (val > 0) { v.a = Math.round(val * 100) / 100; v.p = 'Monatlich'; v.src = 'gehalt'; }
+    else if (v.src === 'gehalt') { delete v.a; delete v.src; }
+  };
+  set('fx_kirche', kist); set('fx_gkv', kvpv); set('fx_kv', pkv);
+}
+
+/* ---------- Kontoauszug hochladen & auswerten ---------- */
+const KLBL = { gehalt: 'Gehaltseingang', kindergeld: 'Kindergeld', sonst_einnahme: 'Sonstige Einnahmen', versicherung_sonst: 'Sonstige Versicherungen', abo_sonst: 'Sonstige Abos & Mitgliedschaften', kreditkarte: 'Kreditkartenabrechnung', bargeld: 'Bargeldabhebungen', umbuchung: 'Umbuchungen auf eigene Konten', einmalig: 'Einmalige größere Ausgaben', sonstiges: 'Nicht zuordenbar' };
+const kLabel = k => KLBL[k] || (I[k] ? I[k].label : k);
+const KONTO_VERS = ['fx_haft', 'fx_hausrat', 'fx_wohngeb', 'fx_bu', 'fx_rlv', 'fx_rs', 'fx_kv', 'fx_zahn', 'fx_unfall', 'fx_pflege', 'fx_kfz', 'versicherung_sonst'];
+let kontoBusy = false, kontoErr = null;
+const dmy = s => String(s || '').split('-').reverse().join('.');
+const KONTO_ERR = () => Object.assign({}, DOC_ERR, {
+  too_large: 'Die Dateien sind zu groß (PDF höchstens 3 MB). Tipp: Umsätze im Online-Banking als PDF exportieren oder weniger Seiten fotografieren.',
+  unreadable: 'Der Auszug konnte nicht ausgewertet werden. Bitte ein PDF aus dem Online-Banking oder gut lesbare Fotos hochladen – oder die Werte selbst eintragen.',
+  many: 'Bitte entweder eine PDF-Datei oder bis zu 6 Fotos auswählen.',
+  timeout: 'Die Auswertung hat zu lange gedauert – bitte erneut versuchen, ggf. mit weniger Seiten.',
+});
+function flowIds() {
+  const ids = new Set();
+  FLOW[S.version].forEach(k => { const s = STEPS[k]; if (s.groups) s.groups.forEach(([, a]) => a.forEach(i => ids.add(i))); });
+  KR.forEach(i => ids.add(i)); if (S.version === 'voll') KRC.forEach(i => ids.add(i));
+  return ids;
+}
+function renderKonto() {
+  const k = D().konto, inl = (n, s) => ico(n, s, 2).replace('<svg', '<svg style="display:inline;vertical-align:-2px;margin-right:4px"');
+  const privacy = `<p class="help" style="margin-top:14px">${inl('lock', 13)}Der Auszug wird nur zum Auswerten verschlüsselt an einen KI-Dienst übertragen und nicht gespeichert. Auf Ihrem Gerät bleiben nur die Summen je Kategorie.</p>`;
+  if (kontoBusy) return `<div class="drop"><div class="doc-st load" style="justify-content:center;margin:0"><span class="spin" aria-hidden="true"></span><span>Auszug wird ausgewertet … das dauert meist 30–90 Sekunden. Bitte die Seite geöffnet lassen.</span></div></div>${privacy}`;
+  const err = kontoErr ? `<div class="doc-st err" style="margin:0 0 12px">${ico('info', 15, 2)}<span>${esc(kontoErr)}</span></div>` : '';
+  if (k) {
+    const zr = [k.von, k.bis].filter(Boolean).map(dmy).join(' – ');
+    const list = (title, arr) => arr.length ? `<div class="group-t">${title}</div><ul class="k-list">${arr.map(x => `<li><span>${esc(x.label)}${x.bsp ? `<small>${esc(x.bsp)}</small>` : ''}</span><b>${esc(x.text)}</b></li>`).join('')}</ul>` : '';
+    return `${err}<div class="note ok">${ico('check', 18, 2.2)}<span><b>Auszug ausgewertet${k.bank ? ' – ' + esc(k.bank) : ''}</b>${zr ? '<br>Zeitraum: ' + esc(zr) : ''}${isNum(k.kontostand) ? '<br>Kontostand: <b>' + fmtEur(k.kontostand, 2) + '</b>' : ''}</span></div>
+      ${k.hinweis ? `<div class="doc-st warn" style="margin:-4px 0 12px">${ico('info', 15, 2)}<span>${esc(k.hinweis)}</span></div>` : ''}
+      ${list('Eingetragen – bitte in den nächsten Schritten prüfen', k.applied)}
+      ${list('Nicht überschrieben – bereits von Ihnen eingetragen', k.skipped)}
+      ${list('Außerdem erkannt – zur Info für die Beratung', k.info)}
+      ${k.applied.length ? `<p class="help">Übernommene Werte sind mit <span class="src">aus Kontoauszug</span> markiert und lassen sich jederzeit ändern.</p>` : ''}
+      <div class="k-act"><button type="button" data-act="kontoup">${inl('upload', 15)}Anderen Auszug hochladen</button><button type="button" class="danger" data-act="kontoclear">Übernommene Werte entfernen</button></div>${privacy}`;
+  }
+  return `${err}<div class="drop">${ico('bank', 34, 1.6).replace('<svg', '<svg style="margin:0 auto;color:var(--brand)"')}<p><b>Ein PDF aus dem Online-Banking</b> (Umsätze des letzten Monats) oder <b>bis zu 6 Fotos</b> der Auszugsseiten.</p><button type="button" class="btn" data-act="kontoup">${ico('upload', 18, 2.2)} Auszug auswählen</button></div>
+    <p class="help" style="margin-top:12px">Kein Auszug zur Hand? Einfach auf „Weiter“ – Sie können alles von Hand eintragen.</p>${privacy}`;
+}
+function rerenderKonto() { if (view === 'step' && FLOW[S.version][S.step] === 'konto') $('#body').innerHTML = renderKonto(); }
+async function processKonto(fileList) {
+  const files = [...fileList]; if (!files.length) return;
+  const E = KONTO_ERR(), isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  kontoErr = null;
+  if ((files.some(isPdf) && files.length > 1) || files.length > 6) { kontoErr = E.many; return rerenderKonto(); }
+  kontoBusy = true; rerenderKonto();
+  let r = null;
+  try {
+    let parts = [];
+    const size = () => parts.reduce((a, p) => a + p.data.length, 0);
+    if (isPdf(files[0])) parts = [await prepFile(files[0])];
+    else {
+      for (const f of files) parts.push(await prepFile(f, files.length > 3 ? 1600 : 2000, 0.8));
+      if (size() > 4e6) { parts = []; for (const f of files) parts.push(await prepFile(f, 1300, 0.7)); }
+    }
+    if (size() > 4.15e6) throw new Error('too_large');
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 290000);
+    let res;
+    try {
+      res = await fetch(KONTO_API, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(ACCESS ? { 'x-finanz-code': ACCESS } : {}) }, body: JSON.stringify({ files: parts }) });
+    } catch (e) { throw new Error(e.name === 'AbortError' ? 'timeout' : (navigator.onLine === false ? 'offline' : 'default')); }
+    finally { clearTimeout(t); }
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || (res.status === 413 ? 'too_large' : 'default'));
+    r = j;
+  } catch (e) { kontoErr = E[e.message] || E.default; }
+  kontoBusy = false;
+  if (r) applyKonto(r, files.map(f => f.name).join(', ').slice(0, 120));
+  save(); rerenderKonto();
+}
+function clearKonto() {
+  const d = D();
+  for (const id in d.v) {
+    const v = d.v[id]; if (!v || v.src !== 'konto' || !I[id]) continue;
+    if (I[id].t === 'credit') { delete v.on; delete v.rate; } else { delete v.a; delete v.p; }
+    if (I[id].custom && (v.n === 'Sonstige Abos' || v.n === 'Sonstige Versicherungen')) delete v.n;
+    delete v.src;
+  }
+  if (d.konto && d.konto.setKredite && !KR.concat(KRC).some(id => d.v[id] && d.v[id].on)) delete d.hh.kredite;
+  d.konto = null;
+}
+// Ergebnis eintragen: nur leere oder zuvor aus dem Auszug übernommene Felder, eigene Angaben bleiben unangetastet.
+function applyKonto(r, datei) {
+  clearKonto();
+  const d = D(), fids = flowIds(), voll = S.version === 'voll';
+  const ok = id => !!I[id] && fids.has(id) && visible(id);
+  const free = list => list.find(id => !isFilled(id) || (d.v[id] || {}).src === 'konto');
+  const rd = x => Math.round(x * 100) / 100;
+  const groups = new Map(), applied = [], skipped = [], info = [];
+  let setKredite = false;
+  const ptext = p => fmtEur(p.betrag, 2) + (p.zahlweise && p.zahlweise !== 'Monatlich' ? ' (' + p.zahlweise.toLowerCase() + ')' : '') + (p.anzahl > 1 ? ` · ${p.anzahl} Buchungen` : '');
+  if (isNum(r.kontostand)) {
+    const v = V('rl_giro');
+    if (r.kontostand < 0) info.push({ label: 'Girokonto im Minus', text: fmtEur(r.kontostand, 2), bsp: 'Dispo – bitte bei „Kredite“ angeben' });
+    else if (ok('rl_giro') && isFilled('rl_giro') && v.src !== 'konto') skipped.push({ label: I.rl_giro.label, text: fmtEur(r.kontostand, 2) });
+    else if (ok('rl_giro')) { v.a = rd(r.kontostand); v.src = 'konto'; applied.push({ label: 'Kontostand Girokonto', text: fmtEur(r.kontostand, 2) }); }
+  }
+  for (const p of r.posten || []) {
+    const k = p.key; let t = null;
+    if (k === 'gehalt') t = 'netto1';
+    else if (k === 'sonst_einnahme') t = 'ein_sonst';
+    else if (ok(k)) t = k;
+    else if (k.startsWith('st_') || k === 'abo_sonst') t = voll ? free(STC) : 'fx_stream';
+    else if (KONTO_VERS.includes(k)) t = ok('fx_versrest') ? 'fx_versrest' : (voll ? free(FXC) : null);
+    if (t && !ok(t)) t = null;
+    if (!t) { info.push({ label: kLabel(k), text: ptext(p), bsp: k === 'kindergeld' && !(d.hh.kinder > 0) ? 'Bitte Kinderzahl im Haushalt prüfen' : (p.beispiele || '') }); continue; }
+    if (!groups.has(t)) groups.set(t, { ps: [], keys: [] });
+    groups.get(t).ps.push(p); groups.get(t).keys.push(k);
+  }
+  for (const [t, g] of groups) {
+    const it = I[t], v = V(t), ps = g.ps;
+    const bsp = ps.map(p => p.beispiele).filter(Boolean).join(', ').slice(0, 90);
+    if (it.custom && !v.n && (!isFilled(t) || v.src === 'konto')) v.n = it.blk === 'str' ? 'Sonstige Abos' : 'Sonstige Versicherungen';
+    const label = itemLabel(t);
+    if (it.t === 'credit') {
+      const rate = rd(ps.reduce((a, p) => a + p.betrag, 0));
+      if (v.on && isNum(v.rate) && v.rate > 0) { skipped.push({ label, text: fmtEur(rate, 2) + ' / Mon.', bsp }); continue; }
+      if (d.hh.kredite === 'Nein') { info.push({ label: label + ' (Rate)', text: fmtEur(rate, 2), bsp }); continue; }
+      if (d.hh.kredite !== 'Ja') { d.hh.kredite = 'Ja'; setKredite = true; }
+      v.on = true; v.rate = rate; v.src = 'konto';
+      applied.push({ label, text: fmtEur(rate, 2) + ' / Mon.', bsp }); continue;
+    }
+    let a, per;
+    if (ps.length === 1) { a = ps[0].betrag; per = ps[0].zahlweise || 'Monatlich'; }
+    else { a = rd(ps.reduce((s, p) => s + p.betrag * PERF[p.zahlweise || 'Monatlich'], 0)); per = 'Monatlich'; }
+    if (!PER.includes(per)) per = 'Monatlich';
+    const text = fmtEur(a, 2) + (it.t !== 'cost' || per === 'Monatlich' ? ' / Mon.' : ' ' + per.toLowerCase());
+    if (isFilled(t) && v.src !== 'konto' && v.src !== 'gehalt') { skipped.push({ label, text, bsp }); continue; }
+    if (!(a > 0)) continue;
+    v.a = rd(a); if (it.t === 'cost') v.p = per; v.src = 'konto';
+    applied.push({ label: t === 'netto1' ? 'Gehaltseingang → ' + label : label, text, bsp });
+  }
+  d.konto = { ok: true, bank: r.bank || null, von: r.zeitraumVon || null, bis: r.zeitraumBis || null, kontostand: isNum(r.kontostand) ? r.kontostand : null, datum: r.kontostandDatum || null, hinweis: r.hinweis || null, datei, am: new Date().toISOString(), applied, skipped, info, setKredite, posten: (r.posten || []).map(p => ({ kategorie: kLabel(p.key), key: p.key, betrag: p.betrag, anzahl: p.anzahl, zahlweise: p.zahlweise || null, beispiele: p.beispiele || null })) };
+}
+
 /* ---------- Auswertung ---------- */
 function activeIds() {
   const ids = new Set();
   const stepIds = k => { const s = STEPS[k]; if (s.groups) s.groups.forEach(([, a]) => a.forEach(i => ids.add(i))); if (k === 'kredite') { KR.forEach(i => ids.add(i)); if (S.version === 'voll') KRC.forEach(i => ids.add(i)); } };
   FLOW[S.version].forEach(stepIds);
+  if (ids.has('netto1')) ['fx_gkv', 'fx_kirche'].forEach(i => ids.add(i)); // aus der Gehaltsberechnung (zählt nicht doppelt)
   return [...ids].filter(id => visible(id) && (I[id].t !== 'credit' || D().hh.kredite === 'Ja'));
 }
 const monthly = id => { const it = I[id], v = D().v[id] || {}; if (it.t === 'cost') return isNum(v.a) ? v.a * PERF[v.p || it.per] : 0; if (it.t === 'credit') return v.on && isNum(v.rate) ? v.rate : 0; return isNum(v.a) ? v.a : 0; };
@@ -926,6 +1271,14 @@ function itemValueText(id) {
     return p.join(' · ') || 'ja (ohne Angaben)';
   }
   if (!isNum(v.a) || v.a === 0) return null;
+  if (isGehalt(id)) {
+    const r = gehaltCalc(id), p = [fmtEur(v.a) + ' / Mon.'];
+    if (isNum(v.b) && v.b > 0) p.push('Brutto ' + fmtEur(v.b));
+    if (v.skl) p.push('StKl ' + v.skl);
+    if (r && r.kist > 0) p.push('KiSt ' + fmtEur(r.kist, 2));
+    if (v.kv === 'privat') p.push('PKV');
+    return p.join(' · ');
+  }
   if (it.t === 'cost') { const per = v.p || it.per; return fmtEur(v.a) + (per === 'Monatlich' ? ' / Mon.' : ' ' + per.toLowerCase()) + (isNum(v.m) && per !== 'Monatlich' ? ` (${MON[v.m]})` : '') + (v.an ? ' · ' + v.an : ''); }
   if (it.t === 'event') { const m = v.m ?? it.dm; return fmtEur(v.a) + (m !== undefined && m !== '' ? ` ${it.mlabel} ${MONL[m]}` : ' (Monat fehlt)'); }
   return fmtEur(v.a) + (it.mon ? ' / Mon.' : '');
@@ -934,7 +1287,7 @@ const itemLabel = id => { const it = I[id], v = D().v[id] || {}; return it.custo
 
 function renderSummary() {
   const d = D(), s = d.st, t = totals(), flow = FLOW[S.version];
-  const sec = (title, rows, step) => `<div class="sum-s"><h3>${esc(title)}${step >= 0 ? `<button type="button" class="noprint" data-act="goto" data-step="${step}">${ico('edit', 14, 2)} Bearbeiten</button>` : ''}</h3>${rows.length ? `<dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : '<p class="empty">Keine Angaben</p>'}</div>`;
+  const sec = (title, rows, step, key) => `<div class="sum-s"><h3>${esc(title)}${step >= 0 ? `<button type="button" class="noprint" data-act="goto" data-step="${step}">${ico('edit', 14, 2)} Bearbeiten</button>` : ''}</h3>${rows.length ? `<dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : '<p class="empty">Keine Angaben</p>'}${key && (d.notes[key] || '').trim() ? `<div class="sum-note"><b>Notiz:</b> ${esc(d.notes[key].trim())}</div>` : ''}</div>`;
   const stammRows = [
     ['Name', [s.anrede !== 'Divers' ? s.anrede : '', s.titel, s.vorname, s.nachname].filter(Boolean).join(' ')],
     ['Adresse', [[s.strasse, s.hnr].filter(Boolean).join(' '), [s.plz, s.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ')],
@@ -956,25 +1309,37 @@ function renderSummary() {
      <div class="kpi"><span>Restschulden</span><b>${fmtEur(t.debt, 0)}</b></div>
    </div>
    ${t.free < 0 ? `<div class="note">${ico('info', 18, 2)}<span>Die Ausgaben liegen aktuell über den Einnahmen. Keine Sorge – genau dafür ist das Gespräch da. Oft stecken Einsparungen in Verträgen und Abos.</span></div>` : ''}
-   ${sec('Persönliche Daten', stammRows, flow.indexOf('stamm'))}
-   ${sec('Haushalt', hhRows, flow.indexOf('haushalt'))}`;
+   ${sec('Persönliche Daten', stammRows, flow.indexOf('stamm'), 'stamm')}
+   ${sec('Haushalt', hhRows, flow.indexOf('haushalt'), 'haushalt')}`;
   const ids = new Set(activeIds());
   flow.forEach((k, i) => {
     if (['stamm', 'haushalt', 'summary', 'v_ziele'].includes(k)) return;
     const stp = STEPS[k];
+    if (k === 'konto') {
+      const kk = d.konto, rows = [];
+      if (!kk) rows.push(['Kontoauszug', 'nicht hochgeladen']);
+      else {
+        if (kk.bank) rows.push(['Bank', kk.bank]);
+        if (kk.von || kk.bis) rows.push(['Zeitraum', [kk.von, kk.bis].filter(Boolean).map(dmy).join(' – ')]);
+        if (isNum(kk.kontostand)) rows.push(['Kontostand', fmtEur(kk.kontostand, 2)]);
+        rows.push(['Übernommene Posten', String(kk.applied.length)]);
+        kk.info.forEach(x => rows.push([x.label + ' (Info)', x.text]));
+      }
+      out += sec(stp.title, rows, i, k); return;
+    }
     let list = [];
     if (k === 'kredite') { list = [...KR, ...(S.version === 'voll' ? KRC : [])]; }
     else stp.groups.forEach(([, a]) => list.push(...a));
     const rows = list.filter(id => ids.has(id)).map(id => [itemLabel(id), itemValueText(id)]).filter(r => r[1]);
     if (k === 'kredite' && d.hh.kredite === 'Nein') rows.push(['Kredite', 'keine']);
-    out += sec(stp.title, rows, i);
+    out += sec(stp.title, rows, i, k);
   });
   if (S.version === 'voll') {
     const zr = d.interessen.map(x => [x, '✓']); if (d.ziele) zr.push(['Wichtigstes Ziel', d.ziele]);
-    out += sec('Ihre Wünsche', zr, flow.indexOf('v_ziele'));
+    out += sec('Ihre Wünsche', zr, flow.indexOf('v_ziele'), 'v_ziele');
   }
   out += `<div class="sum-s"><h3>Anmerkungen für Ihren Berater</h3><textarea data-free="notiz" maxlength="2000" placeholder="Optional – z. B. Fragen, Besonderheiten, befristete Einnahmen …">${esc(d.notiz)}</textarea></div>
-   <p class="disc">Vorläufige Übersicht auf Basis Ihrer Angaben. Jahresbeiträge sind auf den Monat umgerechnet; Arbeitgeberleistungen sowie Beiträge, die direkt vom Gehalt abgehen, sind nicht doppelt gezählt.</p>
+   <p class="disc">Vorläufige Übersicht auf Basis Ihrer Angaben. Jahresbeiträge sind auf den Monat umgerechnet; Arbeitgeberleistungen sowie Beiträge, die direkt vom Gehalt abgehen, sind nicht doppelt gezählt. Netto aus Brutto ist eine Schätzung – maßgeblich ist die Gehaltsabrechnung.</p>
    <div class="actions noprint">
      <button class="link primary" data-act="json"><span class="li">${ico('download', 22)}</span><span class="lt"><b>Datei für Ihren Berater speichern</b><span>Als .json herunterladen und z. B. per E-Mail senden</span></span><span class="chev">${ico('chev', 20)}</span></button>
      <button class="link" data-act="print"><span class="li">${ico('print', 22)}</span><span class="lt"><b>Als PDF speichern / drucken</b><span>Übersicht für Ihre Unterlagen</span></span><span class="chev">${ico('chev', 20)}</span></button>
@@ -1027,6 +1392,16 @@ function stammExport() {
   const s = D().st;
   return { anrede: s.anrede || '', titel: s.titel || '', vorname: s.vorname || '', nachname: s.nachname || '', strasse: s.strasse || '', hausnummer: s.hnr || '', plz: s.plz || '', ort: s.ort || '', iban: s.iban ? fmtIban(s.iban) : '', steuerId: s.steuerid ? fmtStid(s.steuerid) : '', email: s.email || '', telefon: s.tel || '' };
 }
+function gehaltExport() {
+  return ['netto1', 'netto2'].filter(visible).map(id => {
+    const v = D().v[id] || {}; if (!(isNum(v.b) && v.b > 0) && !v.skl) return null;
+    const r = gehaltCalc(id), reg = region(D().st.plz || '');
+    return { person: id === 'netto1' ? 'Kunde' : 'Partner:in', brutto: isNum(v.b) ? v.b : null, steuerklasse: v.skl || null, kirchensteuerpflichtig: v.kist || null, krankenversicherung: v.kv || 'gesetzlich', pkvBeitrag: v.kv === 'privat' && isNum(v.pkv) ? v.pkv : null,
+      netto: isNum(v.a) ? v.a : null, nettoQuelle: v.src === 'gehalt' ? 'geschätzt' : v.src === 'konto' ? 'Kontoauszug' : 'Eingabe',
+      schaetzung: r ? { lohnsteuer: r.lst, soli: r.soli, kirchensteuer: r.kist, kirchensteuersatz: v.kist === 'Ja' ? (reg.k8 ? 8 : 9) : null, krankenPflege: +(r.kv + r.pv).toFixed(2), renteArbeitslosen: +(r.rv + r.av).toFixed(2), pkvZuschuss: r.zuschuss, netto: r.netto, hinweis: r.hinweis || null } : null };
+  }).filter(Boolean);
+}
+function notesExport() { const out = {}; FLOW[S.version].forEach(k => { const t = (D().notes[k] || '').trim(); if (t) out[STEPS[k].title] = t; }); return out; }
 function fileBase() {
   const s = D().st, n = [s.nachname, s.vorname].filter(Boolean).join('_').replace(/[^\wäöüÄÖÜß-]+/g, '_').slice(0, 60) || 'Kunde';
   return `Finanzanalyse_${n}_${new Date().toISOString().slice(0, 10)}`;
@@ -1045,7 +1420,9 @@ function exportJson() {
     haushalt: { erwachsene: D().hh.erw ?? null, kinder: D().hh.kinder || 0, wohneigentum: D().hh.eigentum ?? null, einkommenSchwankend: D().hh.schwankend ?? null, kredite: D().hh.kredite ?? null },
     uebersicht: { einnahmenMonat: +t.inc.toFixed(2), ausgabenMonat: +t.exp.toFixed(2), freiMonat: +t.free.toFixed(2), ruecklagen: t.assets, immobilienwert: t.immo, restschulden: t.debt },
     policen: activeIds().filter(id => (D().v[id] || {}).doc?.ok && isFilled(id)).map(id => { const v = D().v[id]; return { vertrag: itemLabel(id), versicherer: v.an || v.doc.versicherer || null, vertragsnummer: v.doc.vnr || null, tarif: v.doc.tarif || null, vertragsbeginn: v.doc.beginn || null, beitrag: v.a, zahlweise: v.p || I[id].per, faelligkeit: isNum(v.m) ? MONL[v.m] : null, datei: v.doc.datei || null }; }),
-    interessen: D().interessen, ziele: D().ziele, anmerkungen: D().notiz,
+    gehalt: gehaltExport(),
+    kontoauszug: D().konto ? (({ bank, von, bis, kontostand, datum, hinweis, datei, posten }) => ({ bank, zeitraumVon: von, zeitraumBis: bis, kontostand, kontostandDatum: datum, hinweis, datei, posten }))(D().konto) : null,
+    interessen: D().interessen, ziele: D().ziele, anmerkungen: D().notiz, notizen: notesExport(),
     excelZellen: cells(),
     rohdaten: { version: S.version, d: D() },
   };
@@ -1057,6 +1434,17 @@ function exportCsv() {
   const sl = { anrede: 'Anrede', titel: 'Titel', vorname: 'Vorname', nachname: 'Nachname', strasse: 'Straße', hausnummer: 'Hausnummer', plz: 'PLZ', ort: 'Ort', iban: 'IBAN', steuerId: 'Steuer-ID', email: 'E-Mail', telefon: 'Telefon' };
   for (const k in sl) if (st[k]) lines.push(['Stammdaten', '', sl[k], st[k]]);
   cells().forEach(c => lines.push([c.blatt, c.zelle, c.bezeichnung, c.wert]));
+  gehaltExport().forEach(g => {
+    const s = g.schaetzung, e = n => fmtEur(n, 2);
+    lines.push(['Hinweise', '', 'Gehalt – ' + g.person, [g.brutto != null && 'Brutto ' + e(g.brutto), g.steuerklasse && 'StKl ' + g.steuerklasse, g.kirchensteuerpflichtig && 'KiSt ' + g.kirchensteuerpflichtig, g.krankenversicherung === 'privat' ? 'PKV' + (g.pkvBeitrag != null ? ' ' + e(g.pkvBeitrag) : '') : 'GKV', g.netto != null && 'Netto ' + e(g.netto) + ' (' + g.nettoQuelle + ')'].filter(Boolean).join(' · ')]);
+    if (s) lines.push(['Hinweise', '', 'Gehalt – ' + g.person + ' – Schätzung', `LSt ${e(s.lohnsteuer)} · Soli ${e(s.soli)} · KiSt ${e(s.kirchensteuer)} · KV/PV ${e(s.krankenPflege)} · RV/AV ${e(s.renteArbeitslosen)}${s.pkvZuschuss ? ' · AG-Zuschuss PKV ' + e(s.pkvZuschuss) : ''} → Netto ca. ${e(s.netto)}`]);
+  });
+  const kk = D().konto;
+  if (kk) {
+    lines.push(['Hinweise', '', 'Kontoauszug', [kk.bank, [kk.von, kk.bis].filter(Boolean).map(dmy).join(' – '), isNum(kk.kontostand) && 'Kontostand ' + fmtEur(kk.kontostand, 2)].filter(Boolean).join(' · ')]);
+    kk.info.forEach(x => lines.push(['Hinweise', '', 'Kontoauszug – ' + x.label, x.text + (x.bsp ? ' (' + x.bsp + ')' : '')]));
+  }
+  const nt = notesExport(); for (const t in nt) lines.push(['Hinweise', '', 'Notiz – ' + t, nt[t]]);
   if (D().interessen.length) lines.push(['Hinweise', '', 'Interessen', D().interessen.join(', ')]);
   if (D().ziele) lines.push(['Hinweise', '', 'Ziele', D().ziele]);
   if (D().notiz) lines.push(['Hinweise', '', 'Anmerkungen', D().notiz]);
@@ -1103,6 +1491,7 @@ app.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.st) return onStamm(el);
   if (el.dataset.free) { D()[el.dataset.free] = el.value; return save(); }
+  if (el.dataset.note) { D().notes[el.dataset.note] = el.value; return save(); }
   const id = el.dataset.id; if (!id) return;
   const f = el.dataset.f, k = el.dataset.k, v = V(id);
   if (k === 'num') {
@@ -1111,6 +1500,8 @@ app.addEventListener('input', e => {
     el.classList.remove('invalid'); el.title = ''; v[f] = n;
   } else if (k === 'int') v[f] = el.value === '' ? '' : +el.value;
   else v[f] = el.value;
+  if ((f === 'a' || f === 'p' || f === 'rate') && v.src) { delete v.src; $$(`[data-row="${id}"] .src`).forEach(x => x.remove()); }
+  if (isGehalt(id)) { updateGehalt(id, f !== 'a'); return save(); }
   if (f === 'p') {
     const row = $(`[data-row="${id}"]`);
     if (S.version === 'voll' && row) { const tmp = document.createElement('div'); tmp.innerHTML = renderItem(id); row.replaceWith(tmp.firstElementChild); $(`[data-row="${id}"] select[data-f="p"]`)?.focus(); }
@@ -1187,12 +1578,23 @@ app.addEventListener('click', e => {
       $$('button', b.parentElement).forEach(x => x.setAttribute('aria-pressed', x === b));
       if (b.parentElement.dataset.req) { b.parentElement.style.outline = ''; const er = $(`[data-err="${b.parentElement.dataset.req}"]`); if (er) er.textContent = ''; }
       if (b.dataset.path === 'hh.kredite') $('#body').innerHTML = renderKredite();
+      if (b.dataset.path === 'hh.erw') syncAbzuege();
       break;
     }
     case 'kids': { const h = D().hh; h.kinder = Math.max(0, Math.min(12, (h.kinder || 0) + +b.dataset.d)); save(); $('#body').innerHTML = renderHaushalt(); $(`[data-act=kids][data-d="${b.dataset.d}"]`)?.focus(); break; }
     case 'toggle': { const v = V(b.dataset.id); v.on = !v.on; save(); const row = $(`[data-row="${b.dataset.id}"]`); const tmp = document.createElement('div'); tmp.innerHTML = renderCredit(b.dataset.id); row.replaceWith(tmp.firstElementChild); const nb = $(`[data-row="${b.dataset.id}"] .pick`); nb?.focus(); if (v.on) $(`[data-row="${b.dataset.id}"] input`)?.focus(); break; }
     case 'interest': { const d = D(), x = b.dataset.val, i = d.interessen.indexOf(x); i >= 0 ? d.interessen.splice(i, 1) : d.interessen.push(x); save(); const on = i < 0; b.setAttribute('aria-pressed', on); b.closest('.row').classList.toggle('filled', on); $('.box', b).innerHTML = on ? ico('check', 16, 3) : ''; break; }
     case 'ort': { const s = D().st; s.ort = b.dataset.val; s.ortAuto = true; $('#st-ort').value = s.ort; $('#st-ort').classList.remove('invalid'); $('#ort-auto').hidden = false; $$('#plz-chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); const h = $('#plz-help'); if (h.classList.contains('err')) { h.className = 'help'; h.textContent = 'Zu dieser PLZ gehören mehrere Orte – bitte auswählen:'; } save(); break; }
+    case 'vseg': {
+      const id = b.dataset.id, f = b.dataset.f, v = V(id);
+      v[f] = b.dataset.val; updateGehalt(id);
+      if (f === 'kv') { rerenderRow(id); $(`[data-row="${id}"] [data-act=vseg][data-f=kv][data-val="${b.dataset.val}"]`)?.focus(); }
+      else $$('button', b.parentElement).forEach(x => x.setAttribute('aria-pressed', x === b));
+      save(); break;
+    }
+    case 'usenet': { const v = V(b.dataset.id); v.src = 'gehalt'; updateGehalt(b.dataset.id); save(); break; }
+    case 'kontoup': if (!kontoBusy) { $('#kontofile').value = ''; $('#kontofile').click(); } break;
+    case 'kontoclear': clearKonto(); kontoErr = null; save(); rerenderKonto(); break;
     case 'upload': pendingDoc = b.dataset.id; $('#docfile').value = ''; $('#docfile').click(); break;
     case 'json': exportJson(); break;
     case 'csv': exportCsv(); break;
@@ -1206,6 +1608,7 @@ app.addEventListener('click', e => {
   }
 });
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) importFile(f); });
+$('#kontofile').addEventListener('change', e => { if (e.target.files.length) processKonto(e.target.files); });
 $('#docfile').addEventListener('change', e => { const f = e.target.files[0], id = pendingDoc; pendingDoc = null; if (f && id && I[id]) processDoc(id, f); });
 window.addEventListener('hashchange', route);
 route();
