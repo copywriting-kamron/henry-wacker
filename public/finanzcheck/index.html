@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B2545">
+<title>Ihre Finanzanalyse</title>
+<style>
+:root{
+  --navy:#0B2545;--brand:#1F5FAE;--brand-d:#174A8B;--teal:#0F9D8A;
+  --ink:#14213D;--muted:#5B6B82;--line:#E1E7EF;--soft:#F3F6FB;
+  --err:#B4410E;--ok:#0F7F57;--warn:#9A6400;
+  --r:18px;--sh:0 1px 2px rgba(11,37,69,.06),0 10px 30px rgba(11,37,69,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--navy);min-height:100vh;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.bg{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(1000px 520px at 0% -10%,rgba(56,120,200,.40),transparent 60%),
+  radial-gradient(800px 480px at 110% 0%,rgba(15,157,138,.22),transparent 60%),
+  linear-gradient(170deg,#0B2545 0%,#12305A 55%,#173F70 100%)}
+.wrap{width:min(580px,calc(100% - 28px));margin:0 auto;padding:34px 0 40px}
+button{font:inherit;color:inherit}
+svg{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Profil (Linktree-Kopf) */
+.profile{text-align:center;color:#fff;margin:6px 0 26px}
+.avatar{width:86px;height:86px;border-radius:50%;background:#fff;display:grid;place-items:center;margin:0 auto 14px;color:var(--brand);box-shadow:0 8px 28px rgba(0,0,0,.28),0 0 0 6px rgba(255,255,255,.08)}
+.profile h1{font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.profile p{margin:0;color:#C8D5E9;font-size:15px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.pill-t{font-size:12.5px;color:#DCE7F7;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:6px 11px;border-radius:999px;display:inline-flex;gap:6px;align-items:center}
+.mini{display:flex;align-items:center;gap:10px;color:#fff;margin:0 0 16px}
+.mini .avatar{width:38px;height:38px;margin:0;box-shadow:none}
+.mini b{font-size:15px}.mini span{display:block;font-size:12.5px;color:#C8D5E9}
+
+/* Link-Buttons */
+.link{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:0;border-radius:var(--r);padding:15px 16px;margin:0 0 12px;box-shadow:var(--sh);cursor:pointer;transition:transform .15s,box-shadow .15s;text-decoration:none}
+.link:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(11,37,69,.08),0 16px 36px rgba(11,37,69,.20)}
+.link:active{transform:translateY(0)}
+.link .li{width:46px;height:46px;border-radius:13px;background:var(--soft);color:var(--brand);display:grid;place-items:center;flex:none}
+.link.primary .li{background:var(--brand);color:#fff}
+.link .lt{flex:1;min-width:0}
+.link .lt b{display:block;font-size:16.5px;line-height:1.3}
+.link .lt span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.link .chev{color:#9AA8BC;flex:none}
+.link.ghost{background:rgba(255,255,255,.08);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.16)}
+.link.ghost .li{background:rgba(255,255,255,.10);color:#fff}
+.link.ghost .lt span{color:#C8D5E9}.link.ghost .chev{color:#C8D5E9}
+.link .lt .tag,.tag{display:inline-block;margin-top:0;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--teal);background:#E6F6F3;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+
+.howto{color:#DCE7F7;font-size:14px;margin:26px 4px 0}
+.howto h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9FB4D3;margin:0 0 10px}
+.howto ol{margin:0;padding-left:20px}.howto li{margin:0 0 6px}
+.foot{color:#9FB4D3;font-size:12.5px;text-align:center;margin-top:26px}
+.foot button{background:none;border:0;color:#C8D5E9;text-decoration:underline;cursor:pointer;padding:4px}
+
+/* Fortschritt */
+.progress{height:6px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#5CC7B6,#fff);border-radius:99px;transition:width .4s ease}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#C8D5E9;margin:9px 2px 14px}
+.saved{opacity:0;transition:opacity .3s}.saved.on{opacity:1}
+
+/* Karte */
+.card{background:#fff;border-radius:22px;box-shadow:var(--sh);padding:22px 18px 18px;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.step-h{display:flex;gap:13px;align-items:center;margin:0 0 4px}
+.step-h .li{width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--brand);display:grid;place-items:center;flex:none}
+h2{font-size:21px;line-height:1.25;margin:0;letter-spacing:-.01em;outline:none}
+.intro{color:var(--muted);font-size:14.5px;margin:10px 0 16px}
+.group-t{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:22px 2px 10px}
+.group-t:first-child{margin-top:4px}
+.note{background:var(--soft);border-radius:14px;padding:11px 13px;font-size:13.5px;color:#3B4B63;margin:0 0 14px;display:flex;gap:10px}
+.note svg{flex:none;color:var(--brand);margin-top:1px}
+.note.ok{background:#EAF7F2;color:#145C43}.note.ok svg{color:var(--ok)}
+
+/* Eingabefelder */
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:11px 12px;outline:none;transition:border-color .15s,box-shadow .15s;width:100%;min-width:0}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235B6B82' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(31,95,174,.14)}
+input::placeholder,textarea::placeholder{color:#9AA8BC}
+.invalid,.invalid:focus{border-color:var(--err)!important;box-shadow:0 0 0 4px rgba(180,65,14,.10)!important}
+.field{margin-bottom:14px}
+.field>label,.lbl{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.opt{font-weight:400;color:var(--muted);font-size:12.5px}
+.grid{display:grid;gap:12px}
+.g-plz{grid-template-columns:120px 1fr}.g-str{grid-template-columns:1fr 104px}.g-2{grid-template-columns:1fr 1fr}
+.help{font-size:12.5px;color:var(--muted);margin-top:5px;min-height:0}
+.help.ok{color:var(--ok)}.help.err{color:var(--err)}.help.warn{color:var(--warn)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--brand);background:#EEF4FC;color:var(--brand);font-weight:600}
+.auto{font-size:11.5px;font-weight:700;color:var(--teal);margin-left:6px}
+
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-width:76px;padding:12px 10px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;cursor:pointer;transition:all .15s}
+.seg button:hover{border-color:#B9C7DA}
+.seg button[aria-pressed=true]{border-color:var(--brand);background:#EEF4FC;color:var(--brand)}
+.q{margin:0 0 20px}.q .lbl{font-size:15px;margin-bottom:9px}
+.stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:12px;width:max-content;overflow:hidden}
+.stepper button{width:50px;height:46px;border:0;background:var(--soft);font-size:22px;cursor:pointer;color:var(--brand)}
+.stepper button:disabled{color:#B8C3D3;cursor:default}
+.stepper output{width:56px;text-align:center;font-weight:700;font-size:17px}
+
+/* Posten-Zeilen */
+.row{border:1.5px solid var(--line);border-radius:16px;padding:12px 13px;margin-bottom:10px;background:#fff;transition:border-color .15s,background .15s}
+.row.filled{border-color:#C3D7F0;background:#F7FAFE}
+.row-main{display:flex;align-items:center;gap:12px}
+.row-l{flex:1;min-width:0}
+.row-l label,.row-l .rl{font-weight:600;font-size:15px;display:block;line-height:1.3;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.row-l small{hyphens:auto;-webkit-hyphens:auto}
+.row-l small{color:var(--muted);font-size:12.5px;display:block;margin-top:2px}
+.num{position:relative;width:130px;flex:none}
+.num input{text-align:right;padding-right:32px}
+.num::after{content:"€";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:15px}
+.num.pct::after{content:"%"}.num.yrs::after{content:"J."}
+.row-x{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}
+.row-x select{width:auto;flex:0 1 auto;padding:7px 30px 7px 10px;font-size:14px;border-radius:10px;background-position:right 10px center}
+.row-x input{flex:1 1 150px;width:auto;padding:7px 10px;font-size:14px;border-radius:10px}
+.permon{font-size:12.5px;color:var(--muted);margin-left:auto}
+.row .err{font-size:12.5px;color:var(--err);margin-top:6px}
+.row.name .row-l input{padding:8px 10px;font-size:15px;font-weight:600}
+
+/* Kredit / Auswahl-Kacheln */
+.pick{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.box{width:24px;height:24px;border-radius:7px;border:1.8px solid #B9C7DA;display:grid;place-items:center;flex:none;color:#fff;transition:all .15s}
+.on .box,[aria-pressed=true] .box{background:var(--brand);border-color:var(--brand)}
+.pick .row-l{flex:1}
+.cr-f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cr-f .num{width:auto}
+.cr-f .lbl{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.zins{font-size:12.5px;margin-top:8px;font-weight:600}
+.zins.good{color:var(--ok)}.zins.mid{color:var(--warn)}.zins.bad{color:var(--err)}
+.interests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.interests .row{margin:0;padding:11px 12px}
+
+/* Navigation */
+.nav{position:sticky;bottom:0;display:flex;gap:10px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));margin-top:6px;background:linear-gradient(to top,rgba(14,42,78,.96) 60%,rgba(14,42,78,0));z-index:5}
+.btn{border:0;border-radius:999px;padding:15px 20px;font-weight:700;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn-p{background:#fff;color:var(--navy);flex:1;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.btn-p:hover{background:#F1F6FD}
+.btn-s{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.btn-s:hover{background:rgba(255,255,255,.16)}
+.skip{display:block;text-align:center;color:#C8D5E9;font-size:13px;margin:-4px 0 0}
+
+/* Zusammenfassung */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 16px}
+.kpi{background:var(--soft);border-radius:14px;padding:12px 13px}
+.kpi span{display:block;font-size:12.5px;color:var(--muted)}
+.kpi b{display:block;font-size:20px;margin-top:2px;letter-spacing:-.01em}
+.kpi.main{grid-column:1/-1;background:linear-gradient(135deg,#0F3A6E,#1F5FAE);color:#fff}
+.kpi.main span{color:#CFE0F5}.kpi.main b{font-size:26px}
+.kpi.neg.main{background:linear-gradient(135deg,#7A2E0E,#B4410E)}
+.sum-s{border-top:1px solid var(--line);padding:14px 0 6px}
+.sum-s h3{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin:0 0 8px}
+.sum-s h3 button{background:none;border:0;color:var(--brand);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;gap:5px;align-items:center;padding:4px}
+.sum-s dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14px}
+.sum-s dt{color:#3B4B63}.sum-s dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.sum-s .empty{color:var(--muted);font-size:13.5px;margin:0}
+.disc{font-size:12px;color:var(--muted);margin:10px 0 0}
+.actions{margin-top:18px}
+.actions .link{box-shadow:none;border:1.5px solid var(--line)}
+.actions .link:hover{box-shadow:0 8px 24px rgba(11,37,69,.10)}
+.danger{color:var(--err)!important}
+.print-only{display:none}
+
+@media (max-width:480px){
+  .wrap{width:calc(100% - 20px);padding-top:22px}
+  .card{padding:20px 14px 16px;border-radius:20px}
+  .num{width:116px}
+  .g-plz{grid-template-columns:104px 1fr}.g-str{grid-template-columns:1fr 90px}
+  .interests{grid-template-columns:1fr}
+  .profile h1{font-size:23px}
+}
+@media (max-width:360px){.row-main{flex-wrap:wrap}.num{width:100%}.cr-f{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  body{background:#fff}.bg,.nav,.noprint,.meta,.progress,.mini{display:none!important}
+  .wrap{width:100%;padding:0}.card{box-shadow:none;padding:0;animation:none}
+  .print-only{display:block}.kpi.main{background:#fff!important;color:var(--ink);border:1.5px solid var(--ink)}
+  .kpi.main span{color:var(--muted)}.sum-s{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main id="app" class="wrap"></main>
+<input type="file" id="file" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">
+
+<script>
+'use strict';
+/* ============================================================
+   Finanzanalyse – Datenerfassung für die Vorlage „Vorteilsregal“
+   Alle Angaben bleiben im Browser (localStorage). Keine Übertragung.
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+const MONL = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const MCOL = 'CDEFGHIJKLMN'; // Monatsspalten Jan–Dez (Veränderungen, Sonderzahlungen)
+const PER = ['Monatlich', 'Alle 2 Monate', 'Vierteljährlich', 'Halbjährlich', 'Jährlich', 'Einmalig'];
+const PERF = { 'Monatlich': 1, 'Alle 2 Monate': 1 / 2, 'Vierteljährlich': 1 / 3, 'Halbjährlich': 1 / 6, 'Jährlich': 1 / 12, 'Einmalig': 0 };
+const KINDERGELD = 259; // € je Kind und Monat (Stand 2026, wie Vorlage)
+const STORE = 'finanzanalyse.v1';
+const PARAMS = new URLSearchParams(location.search);
+const BERATER = (PARAMS.get('berater') || '').trim().slice(0, 80);
+
+/* ---------- Icons ---------- */
+const P = {
+  shield: '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M6 6l9-3 1 3"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M3 13h18"/>',
+  hand: '<path d="M7 11V6a1.5 1.5 0 013 0v4"/><path d="M10 10V4.5a1.5 1.5 0 013 0V10"/><path d="M13 10V5.5a1.5 1.5 0 013 0V12"/><path d="M16 9.5a1.5 1.5 0 013 0V14c0 4-3 7-7 7-3 0-5-1.5-6.5-4L4 14a1.5 1.5 0 012.6-1.5L7 13"/>',
+  trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  piggy: '<path d="M5 11a7 6 0 0113-3l2-1v4l1 1v3l-2 1c-.6 1.3-1.6 2.3-3 3v2h-3v-1.5h-3V21H7v-2.5C5.8 17.4 5 15.3 5 13"/><path d="M5 11H3"/><circle cx="15" cy="10" r=".6" fill="currentColor"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/><path d="M6 15h4"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+  phone: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  umbrella: '<path d="M3 12a9 9 0 0118 0H3z"/><path d="M12 12v7a2 2 0 01-4 0"/><path d="M12 3V2"/>',
+  car: '<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16" r=".5"/><path d="M5 11h14"/>',
+  cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.5 12h11.5l2-8H6.2"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  left: '<path d="M15 6l-6 6 6 6"/>',
+  right: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  lock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 018 0v3.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  zap: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+  download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/>',
+  upload: '<path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M4 4h16"/>',
+  print: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+  play: '<path d="M7 4l12 8-12 8V4z"/>',
+  gift: '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8"/><path d="M12 8v13"/><path d="M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/>',
+};
+const ico = (n, s = 22, w = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
+
+/* ---------- Katalog: alle Posten mit Zuordnung zur Excel-Vorlage ---------- */
+const I = {};
+const def = o => (I[o.id] = o, o.id);
+const AL = 'Ausgangslage', EC = 'Einnahmencheck', AC = 'Ausgabencheck', VA = 'Vermögen & Absicherung';
+
+// Einkommen
+def({ id: 'netto1', t: 'money', label: 'Ihr Nettogehalt', hint: 'Auszahlungsbetrag laut Gehaltsabrechnung', cell: [AL, 'C15'], inc: true, mon: true });
+def({ id: 'netto2', t: 'money', label: 'Nettogehalt Partner:in', hint: 'Auszahlungsbetrag laut Gehaltsabrechnung', cell: [AL, 'C16'], inc: true, mon: true, when: d => d.hh.erw === 2 });
+const INC = [
+  ['ein_neben', 'Nebenjob / Minijob / Werkstudent', 10, 'Auch unregelmäßig – als Monatsschnitt'],
+  ['ein_selbst', 'Selbstständige Tätigkeit / Freelance', 11, 'Durchschnitt der letzten 12 Monate'],
+  ['ein_elterngeld', 'Elterngeld', 13, 'Befristet? Endmonat gern unter „Anmerkungen“ nennen'],
+  ['ein_unterhalt', 'Unterhalt (erhalten)', 14, 'Kindes- oder Ehegattenunterhalt'],
+  ['ein_bafoeg', 'BAföG / Stipendium', 15],
+  ['ein_rente', 'Rente / Pension', 16],
+  ['ein_miete', 'Mieteinnahmen (vermietete Immobilie)', 17, 'Kaltmiete abzüglich Bewirtschaftungskosten'],
+  ['ein_kapital', 'Kapitalerträge (Dividenden, Zinsen)', 18, 'Nach Steuern, als Monatsschnitt'],
+  ['ein_familie', 'Geld von Eltern / Familie (regelmäßig)', 19],
+  ['ein_sonst', 'Sonstige regelmäßige Einnahmen', 20],
+].map(([id, label, r, hint]) => def({ id, t: 'money', label, hint, cell: [EC, 'C' + r], inc: true, mon: true }));
+
+// Arbeitgeberleistungen (zählen nicht ins Budget)
+const AG = [
+  ['ag_bav', 'Betriebliche Altersvorsorge – Zuschuss vom Arbeitgeber', 8, 'Nur der Anteil, den der Arbeitgeber zahlt'],
+  ['ag_vl', 'Vermögenswirksame Leistungen (VL)', 9, 'Bis 40 €/Monat üblich – oft ungenutzt'],
+  ['ag_ticket', 'Jobticket / Deutschlandticket-Zuschuss', 10],
+  ['ag_rad', 'JobRad / Dienstrad-Leasing (Vorteil)', 11, 'Ersparnis gegenüber Privatkauf als Monatswert'],
+  ['ag_essen', 'Essenszuschuss / Essensgutscheine', 12],
+  ['ag_kita', 'Kindergartenzuschuss vom Arbeitgeber', 13],
+  ['ag_fitness', 'Firmenfitness / Gesundheitsbudget', 14, 'z. B. Hansefit, EGYM Wellpass'],
+  ['ag_rabatt', 'Mitarbeiterrabatte / geldwerte Vorteile', 15, 'Geschätzter monatlicher Gegenwert'],
+  ['ag_internet', 'Internet- / Homeoffice-Zuschuss', 16],
+].map(([id, label, r, hint]) => def({ id, t: 'money', label, hint, cell: [EC, 'S' + r], flag: [EC, 'AF' + r], mon: true }));
+
+// Transferleistungen
+const TR = [
+  ['tr_wohngeld', 'Wohngeld', 21],
+  ['tr_kiz', 'Kinderzuschlag (KiZ)', 22],
+  ['tr_grund', 'Grundsicherung (ehem. Bürgergeld)', 23],
+  ['tr_uvs', 'Unterhaltsvorschuss', 24],
+  ['tr_bab', 'Berufsausbildungsbeihilfe (BAB)', 25],
+  ['tr_pflege', 'Pflegegeld', 26, 'Bei Pflegebedürftigkeit in der Familie'],
+  ['tr_eltern', 'Geld von Eltern (einmalig / unregelmäßig)', 27, 'Realistisch als Monatsschnitt'],
+].map(([id, label, r, hint]) => def({ id, t: 'money', label, hint, cell: [EC, 'S' + r], flag: [EC, 'AF' + r], inc: true, mon: true }));
+
+// Anstehende Veränderungen (ab Monat) & Sonderzahlungen (im Monat)
+const EV = [
+  ['ev_erhoehung', 'Gehaltserhöhung', 28],
+  ['ev_tarif', 'Tarifliche Anpassung', 29],
+  ['ev_befoerd', 'Beförderung in Aussicht', 30],
+  ['ev_elternzeit', 'Ende Elternzeit / Rückkehr in Vollzeit', 31],
+  ['ev_befrist', 'Befristeter Vertrag wird unbefristet', 32],
+  ['ev_sonst', 'Sonstige Veränderung (z. B. Teilzeit, Rente)', 33, 'Rückgang mit Minus eintragen, z. B. -300', true],
+].map(([id, label, r, hint, neg]) => def({ id, t: 'event', label, hint: hint || 'Netto-Veränderung pro Monat', row: r, neg, mlabel: 'ab' }));
+const SZ = [
+  ['sz_urlaub', 'Urlaubsgeld', 38, 5],
+  ['sz_weihn', 'Weihnachtsgeld / 13. Gehalt', 39, 10],
+  ['sz_bonus', 'Bonus / Prämie', 40],
+  ['sz_erbe', 'Erbschaft / Schenkung (planbar)', 41, undefined, 'Nur sicher planbare Beträge'],
+].map(([id, label, r, m, hint]) => def({ id, t: 'event', label, hint: hint || 'Netto-Betrag (einmal im Jahr)', row: r, dm: m, mlabel: 'im' }));
+
+// Vermögen
+const RL = [
+  ['rl_giro', 'Girokonto', 'C23', 'Aktueller Kontostand'],
+  ['rl_tages', 'Tagesgeldkonto', 'C24', 'Notgroschen und kurzfristige Rücklagen'],
+  ['rl_spar', 'Sparbuch / Sparkonto', 'C25'],
+  ['rl_depot', 'Depot / Wertpapiere (ETF, Aktien, Fonds)', 'C26', 'Aktueller Depotwert'],
+  ['rl_bauspar', 'Bausparen / Lebensversicherung (Rückkaufswert)', 'C27', 'Grober Wert genügt'],
+  ['rl_sonst', 'Sonstiges (Bargeld, Krypto, Gold …)', 'C28'],
+].map(([id, label, c, hint]) => def({ id, t: 'money', label, hint, cell: [AL, c], asset: true }));
+def({ id: 'rl_immo', t: 'money', label: 'Immobilie (geschätzter Verkehrswert)', hint: 'Selbstgenutzt oder vermietet', cell: [VA, 'C12'], immo: true });
+def({ id: 'spar_alter', t: 'money', label: 'Davon sparen Sie gezielt fürs Alter', hint: 'Summe aller Beiträge, die für die Rente gedacht sind', cell: [AL, 'C20'], mon: true });
+
+// Kredite
+const KR = [
+  ['kr_bau', 'Baufinanzierung / Hypothek', 9],
+  ['kr_auto', 'Autokredit', 10],
+  ['kr_raten', 'Ratenkredit (Möbel, Elektronik)', 11],
+  ['kr_dispo', 'Dispokredit (Kontoüberziehung)', 12],
+  ['kr_kk', 'Kreditkarte mit Teilzahlung', 13],
+  ['kr_stud', 'Studienkredit / BAföG-Rückzahlung', 14],
+  ['kr_privat', 'Privatdarlehen (Familie / Freunde)', 15],
+].map(([id, label, row]) => def({ id, t: 'credit', label, row }));
+const KRC = [16, 17].map(row => def({ id: 'kr_c' + row, t: 'credit', label: 'Weiterer Kredit', row, custom: true }));
+
+// Fixkosten (Ausgabencheck Block 2)
+const fx = (id, label, row, per, o = {}) => def(Object.assign({ id, t: 'cost', label, row, per, blk: 'fix' }, o));
+const eig = d => d.hh.eigentum === 'Ja', miet = d => d.hh.eigentum !== 'Ja', kids = d => d.hh.kinder > 0;
+fx('fx_miete', 'Kaltmiete', 25, 'Monatlich', { when: miet });
+fx('fx_nk', 'Nebenkosten / Hausgeld (ohne Heizung)', 26, 'Monatlich', { hint: 'Wasser, Müll, Hausmeister – falls nicht einzeln erfasst' });
+fx('fx_strom', 'Strom', 27, 'Monatlich', { hint: 'Monatlicher Abschlag' });
+fx('fx_gas', 'Gas / Fernwärme / Heizung', 28, 'Monatlich', { hint: 'Monatlicher Abschlag' });
+fx('fx_grundst', 'Grundsteuer (falls separat)', 29, 'Jährlich', { when: eig });
+fx('fx_wasser', 'Wasser / Abwasser (falls separat)', 30, 'Monatlich');
+fx('fx_muell', 'Müllgebühr (falls separat)', 31, 'Jährlich');
+fx('fx_internet', 'Internet & Festnetz', 33, 'Monatlich');
+fx('fx_handy', 'Handyverträge (alle Personen)', 34, 'Monatlich');
+fx('fx_rundfunk', 'Rundfunkbeitrag', 35, 'Vierteljährlich', { hint: 'Pflichtbeitrag, 55,08 € pro Quartal' });
+fx('fx_stream', 'Streaming & Abos (gesamt)', 36, 'Monatlich', { hint: 'Netflix, Spotify, Amazon Prime & Co. zusammen' });
+fx('fx_konto', 'Kontoführungsgebühren (alle Konten, Karten)', 37, 'Monatlich');
+fx('fx_gkv', 'Gesetzliche Krankenversicherung (Arbeitnehmeranteil)', 39, 'Monatlich', { hint: 'Steht auf der Gehaltsabrechnung – wird nicht doppelt gezählt', nis: true });
+fx('fx_kirche', 'Kirchensteuer', 40, 'Monatlich', { hint: 'Steht auf der Gehaltsabrechnung – wird nicht doppelt gezählt', nis: true });
+fx('fx_haft', 'Privathaftpflicht', 41, 'Jährlich');
+fx('fx_hausrat', 'Hausratversicherung', 42, 'Jährlich');
+fx('fx_wohngeb', 'Wohngebäudeversicherung', 43, 'Jährlich', { when: eig });
+fx('fx_bu', 'Berufsunfähigkeitsversicherung (BU)', 44, 'Monatlich');
+fx('fx_rlv', 'Risikolebensversicherung', 45, 'Jährlich');
+fx('fx_rs', 'Rechtsschutzversicherung', 46, 'Jährlich');
+fx('fx_kv', 'Private Kranken- / Zusatzversicherung', 47, 'Monatlich', { hint: 'PKV, freiwillig GKV per Überweisung oder Krankenzusatz' });
+fx('fx_zahn', 'Zahnzusatzversicherung', 48, 'Monatlich');
+fx('fx_unfall', 'Unfallversicherung', 49, 'Jährlich');
+fx('fx_pflege', 'Pflegezusatz / Pflegetagegeld', 50, 'Monatlich');
+fx('fx_grundf', 'Grundfähigkeits- / Krankentagegeldversicherung', 51, 'Monatlich');
+fx('fx_kfz', 'Kfz-Versicherung (alle Fahrzeuge)', 52, 'Jährlich');
+fx('fx_sparplan', 'Sparpläne (ETF, Fonds)', 54, 'Monatlich');
+fx('fx_lv', 'Lebens- / Rentenversicherung', 55, 'Monatlich');
+fx('fx_bauspar', 'Bausparvertrag', 56, 'Monatlich');
+fx('fx_riester', 'Riester-Rente', 57, 'Monatlich');
+fx('fx_ruerup', 'Rürup-Rente / sonstige Privatvorsorge', 58, 'Monatlich');
+fx('fx_avdepot', 'Altersvorsorgedepot', 59, 'Monatlich');
+fx('fx_bav', 'Betriebsrente – Ihr Eigenanteil (Entgeltumwandlung)', 60, 'Monatlich', { hint: 'Vom Brutto abgezogen – wird nicht doppelt gezählt', nis: true });
+fx('fx_vl', 'VL-Sparvertrag – Ihr Eigenanteil', 61, 'Monatlich', { hint: 'Vom Netto einbehalten – wird nicht doppelt gezählt', nis: true });
+fx('fx_kfzst', 'Kfz-Steuer', 63, 'Jährlich');
+fx('fx_leasing', 'Leasingrate (Auto, Geräte)', 64, 'Monatlich');
+fx('fx_ticket', 'Deutschlandticket / ÖPNV-Abo', 65, 'Monatlich');
+fx('fx_fitness', 'Fitnessstudio / Sportverein', 67, 'Monatlich');
+fx('fx_verein', 'Vereine, Verbände, Clubs, Zeitschriften', 68, 'Jährlich');
+fx('fx_kita', 'Kindergarten / Kita', 69, 'Monatlich', { when: kids });
+fx('fx_schule', 'Schulgeld / Nachhilfe / Musikschule', 70, 'Monatlich', { when: kids });
+fx('fx_betreuung', 'Kinderbetreuung (Tagesmutter etc.)', 71, 'Monatlich', { when: kids });
+const FXC = [73, 74].map(r => fx('fx_c' + r, 'Weitere Fixkosten', r, 'Monatlich', { custom: true }));
+fx('fx_versrest', 'Weitere Versicherungen (gesamt)', 75, 'Monatlich', { fixedName: 'Weitere Versicherungen (gesamt)', hint: 'Alle übrigen Versicherungen zusammen' });
+
+// Variable Kosten (Block 3)
+const va = (id, label, row, per, o = {}) => def(Object.assign({ id, t: 'cost', label, row, per, blk: 'var' }, o));
+va('va_lm', 'Lebensmittel & Supermarkt', 81, 'Monatlich');
+va('va_drog', 'Drogerie & Körperpflege', 82, 'Monatlich');
+va('va_tabak', 'Tabak / Alkohol', 83, 'Monatlich');
+va('va_tank', 'Tanken / ÖPNV-Einzeltickets / Parken', 84, 'Monatlich');
+va('va_rest', 'Restaurants, Lieferdienste, Essen unterwegs', 85, 'Monatlich');
+va('va_frei', 'Freizeit, Hobbys, Kino, Konzerte', 86, 'Monatlich');
+va('va_urlaub', 'Urlaub & Reisen', 87, 'Jährlich', { hint: 'Am besten als Jahresbetrag' });
+va('va_friseur', 'Friseur / Kosmetik / Wellness', 88, 'Monatlich');
+va('va_kleid', 'Kleidung & Schuhe', 89, 'Monatlich');
+va('va_online', 'Online-Shopping / Spontankäufe', 90, 'Monatlich');
+va('va_apps', 'App-Abos & In-App-Käufe', 91, 'Monatlich');
+va('va_gaming', 'Gaming / einzeln gebuchte Streams', 92, 'Monatlich');
+va('va_weihn', 'Geschenke – Weihnachten', 93, 'Jährlich');
+va('va_geb', 'Geschenke – Geburtstage', 94, 'Jährlich');
+va('va_tier', 'Haustier (Futter, Tierarzt)', 95, 'Monatlich');
+va('va_bildung', 'Bildung / Kurse / Bücher', 96, 'Monatlich');
+va('va_spenden', 'Spenden', 97, 'Monatlich');
+va('va_geraete', 'Geräte & Reparaturen', 98, 'Jährlich');
+const VAC = [99, 100].map(r => va('va_c' + r, 'Weitere Ausgaben', r, 'Monatlich', { custom: true }));
+
+// Streaming im Detail (Block 4)
+const st = (id, label, row) => def({ id, t: 'cost', label, row, per: 'Monatlich', blk: 'str' });
+const STR = [
+  ['st_netflix', 'Netflix', 108], ['st_disney', 'Disney+', 109], ['st_prime', 'Amazon Prime', 110], ['st_sky', 'WOW / Sky', 111],
+  ['st_dazn', 'DAZN', 112], ['st_paramount', 'Paramount+ / Apple TV+', 113], ['st_rtl', 'RTL+ / Joyn', 114],
+  ['st_spotify', 'Spotify / Apple Music', 115], ['st_youtube', 'YouTube Premium', 116], ['st_cloud', 'iCloud / Google One', 117],
+  ['st_audible', 'Audible / Kindle Unlimited', 118],
+].map(([id, l, r]) => st(id, l, r));
+const STC = [119, 120].map(r => def({ id: 'st_c' + r, t: 'cost', label: 'Weiterer Dienst', row: r, per: 'Monatlich', blk: 'str', custom: true }));
+
+const INTERESTS = ['Versicherungen optimieren', 'Strom & Gas günstiger', 'Handy & Internet günstiger', 'Krankenkasse vergleichen', 'Kostenloses Girokonto', 'Geldanlage / Depot prüfen', 'Altersvorsorge aufbauen', 'Notgroschen aufbauen', 'Kredite umschulden', 'Anschlussfinanzierung', 'Steuern sparen', 'Immobilie als Kapitalanlage', 'Abos & Streaming ausmisten', 'Alltagsausgaben senken'];
+
+/* ---------- Schritte ---------- */
+const STEPS = {
+  stamm: { title: 'Persönliche Daten', icon: 'user', min: 2, intro: 'Damit wir Ihre Unterlagen richtig zuordnen können. Die Postleitzahl ergänzt den Ort automatisch.', render: renderStamm, validate: validateStamm },
+  haushalt: { title: 'Ihr Haushalt', icon: 'home', min: 1, intro: 'Ein paar Eckdaten – daraus ergeben sich Vergleichswerte und die passende Reserve.', render: renderHaushalt },
+  k_ein: { title: 'Einkommen', icon: 'wallet', min: 1, intro: 'Was kommt monatlich netto rein? Leer lassen, was nicht zutrifft.', groups: [[null, ['netto1', 'netto2', 'ein_neben', 'ein_selbst', 'ein_rente', 'ein_sonst']]], extra: kindergeldNote },
+  k_verm: { title: 'Rücklagen & Konten', icon: 'piggy', min: 1, intro: 'Aktuelle Kontostände – ein grober Wert genügt.', groups: [[null, ['rl_giro', 'rl_tages', 'rl_depot', 'rl_bauspar', 'rl_sonst']]] },
+  kredite: { title: 'Kredite & Finanzierungen', icon: 'card', min: 1, intro: 'Laufende Kredite zeigen, wo Zinsen gespart werden können.', render: renderKredite },
+  k_vertr: { title: 'Wohnen & Verträge', icon: 'bolt', min: 2, intro: 'Feste Kosten in der Zahlweise, wie sie abgebucht werden – wir rechnen auf den Monat um.', groups: [['Wohnen & Energie', ['fx_miete', 'fx_nk', 'fx_strom', 'fx_gas']], ['Verträge & Abos', ['fx_internet', 'fx_handy', 'fx_stream', 'fx_ticket', 'fx_leasing', 'fx_fitness']]] },
+  k_vers: { title: 'Versicherungen & Vorsorge', icon: 'umbrella', min: 2, intro: 'Beiträge laut Abbuchung. Was Sie nicht haben, einfach leer lassen.', groups: [['Versicherungen', ['fx_haft', 'fx_hausrat', 'fx_bu', 'fx_kfz', 'fx_kv', 'fx_versrest']], ['Vorsorge & Sparen', ['fx_sparplan', 'fx_lv', 'fx_bauspar', 'spar_alter']]] },
+  k_alltag: { title: 'Alltag & Konsum', icon: 'cart', min: 1, intro: 'Ein realistischer Monatsschnitt reicht – ein Blick in die letzten Kontoauszüge hilft.', groups: [[null, ['va_lm', 'va_drog', 'va_tank', 'va_rest', 'va_frei', 'va_kleid', 'va_online', 'va_urlaub']]] },
+
+  v_ein: { title: 'Einkommen', icon: 'wallet', min: 2, intro: 'Alle regelmäßigen Einnahmen, netto pro Monat. Leer lassen, was nicht zutrifft.', groups: [['Gehalt', ['netto1', 'netto2']], ['Weitere Einnahmen', INC]], extra: kindergeldNote },
+  v_ag: { title: 'Leistungen vom Arbeitgeber', icon: 'briefcase', min: 1, intro: 'Diese Vorteile zählen nicht ins Budget, machen aber sichtbar, was Ihnen zusteht.', groups: [[null, AG]] },
+  v_tr: { title: 'Staatliche Leistungen', icon: 'hand', min: 1, intro: 'Erhalten Sie bereits Leistungen? Pro Monat eintragen.', groups: [[null, TR]] },
+  v_ver: { title: 'Veränderungen & Sonderzahlungen', icon: 'trend', min: 2, intro: 'Was ändert sich in den nächsten Monaten – und welche Einmalzahlungen gibt es im Jahr?', groups: [['Anstehende Veränderungen', EV], ['Sonderzahlungen', SZ]] },
+  v_verm: { title: 'Vermögen', icon: 'piggy', min: 2, intro: 'Aktuelle Stände – ein grober Wert genügt.', groups: [['Konten & Anlagen', RL], ['Immobilien', ['rl_immo']]] },
+  v_wohn: { title: 'Wohnen & Energie', icon: 'home', min: 2, intro: 'Beträge in der Zahlweise, wie sie abgebucht werden – wir rechnen auf den Monat um.', groups: [[null, ['fx_miete', 'fx_nk', 'fx_strom', 'fx_gas', 'fx_grundst', 'fx_wasser', 'fx_muell']]] },
+  v_komm: { title: 'Kommunikation & Konten', icon: 'phone', min: 1, intro: 'Handy, Internet, Rundfunk und Bankgebühren.', groups: [[null, ['fx_internet', 'fx_handy', 'fx_rundfunk', 'fx_konto']]] },
+  v_vers: { title: 'Versicherungen', icon: 'umbrella', min: 4, intro: 'Beitrag und Zahlweise laut Police oder Kontoauszug. Was Sie nicht haben, leer lassen.', groups: [['Von der Gehaltsabrechnung', ['fx_gkv', 'fx_kirche']], ['Private Versicherungen', ['fx_haft', 'fx_hausrat', 'fx_wohngeb', 'fx_bu', 'fx_rlv', 'fx_rs', 'fx_kv', 'fx_zahn', 'fx_unfall', 'fx_pflege', 'fx_grundf', 'fx_kfz']]] },
+  v_vors: { title: 'Vorsorge & Sparen', icon: 'shield', min: 2, intro: 'Laufende Sparraten und Vorsorgeverträge.', groups: [[null, ['fx_sparplan', 'fx_lv', 'fx_bauspar', 'fx_riester', 'fx_ruerup', 'fx_avdepot', 'fx_bav', 'fx_vl']], ['Für das Alter', ['spar_alter']]] },
+  v_mob: { title: 'Mobilität, Familie & Freizeit', icon: 'car', min: 2, intro: 'Weitere feste Kosten.', groups: [['Mobilität', ['fx_kfzst', 'fx_leasing', 'fx_ticket']], ['Familie & Freizeit', ['fx_fitness', 'fx_verein', 'fx_kita', 'fx_schule', 'fx_betreuung']], ['Eigene Posten', FXC]] },
+  v_alltag: { title: 'Alltag & Konsum', icon: 'cart', min: 4, intro: 'Realistischer Monatsschnitt aus den letzten drei Kontoauszügen. Jahresbeträge (z. B. Urlaub) als „Jährlich“.', groups: [[null, ['va_lm', 'va_drog', 'va_tabak', 'va_tank', 'va_rest', 'va_frei', 'va_urlaub', 'va_friseur', 'va_kleid', 'va_online', 'va_apps', 'va_gaming', 'va_weihn', 'va_geb', 'va_tier', 'va_bildung', 'va_spenden', 'va_geraete']], ['Eigene Posten', VAC]] },
+  v_str: { title: 'Streaming & digitale Abos', icon: 'tv', min: 2, intro: 'Jeden Dienst einzeln – so sieht man schnell, was doppelt läuft.', groups: [[null, STR], ['Weitere Dienste', STC]] },
+  v_ziele: { title: 'Ihre Wünsche', icon: 'target', min: 1, intro: 'Wo sehen Sie selbst Potenzial? Mehrfachauswahl möglich.', render: renderZiele },
+  summary: { title: 'Geschafft – Ihre Übersicht', icon: 'check', min: 1, intro: '', render: renderSummary, isSummary: true },
+};
+const FLOW = {
+  kurz: ['stamm', 'haushalt', 'k_ein', 'k_verm', 'kredite', 'k_vertr', 'k_vers', 'k_alltag', 'summary'],
+  voll: ['stamm', 'haushalt', 'v_ein', 'v_ag', 'v_tr', 'v_ver', 'v_verm', 'kredite', 'v_wohn', 'v_komm', 'v_vers', 'v_vors', 'v_mob', 'v_alltag', 'v_str', 'v_ziele', 'summary'],
+};
+const VNAME = { kurz: 'Schnell-Check', voll: 'Ausführliche Analyse' };
+
+/* ---------- Zustand ---------- */
+const fresh = () => ({ version: null, step: 0, updated: null, d: { st: {}, hh: { kinder: 0 }, v: {}, interessen: [], ziele: '', notiz: '' } });
+let S = load();
+function load() {
+  try {
+    const j = JSON.parse(localStorage.getItem(STORE));
+    if (j && j.d) return normalize(j);
+  } catch (e) { /* ignorieren */ }
+  return fresh();
+}
+function normalize(j) {
+  const f = fresh();
+  const d = Object.assign(f.d, j.d || {});
+  d.st = d.st && typeof d.st === 'object' ? d.st : {};
+  d.hh = Object.assign({ kinder: 0 }, d.hh || {});
+  d.v = d.v && typeof d.v === 'object' ? d.v : {};
+  d.interessen = Array.isArray(d.interessen) ? d.interessen.filter(x => INTERESTS.includes(x)) : [];
+  return { version: FLOW[j.version] ? j.version : null, step: Number.isInteger(j.step) ? j.step : 0, updated: j.updated || null, d };
+}
+let saveT;
+function save() {
+  S.updated = new Date().toISOString();
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try { localStorage.setItem(STORE, JSON.stringify(S)); flashSaved(); } catch (e) { /* privater Modus o. ä. */ }
+  }, 250);
+}
+function flashSaved() { const el = $('.saved'); if (!el) return; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1600); }
+const D = () => S.d;
+const V = id => (D().v[id] ||= {});
+const visible = id => { const it = I[id]; return !it.when || it.when(D()); };
+
+/* ---------- Zahlen ---------- */
+function parseNum(s, neg) {
+  s = String(s ?? '').trim().replace(/[€%\s]/g, '').replace(/^\+/, '').replace(/[−–]/g, '-');
+  if (s === '') return '';
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+  else if (/,.*\./.test(s)) return NaN;
+  else if (s.includes(',')) { if (/\..*,|,.*,/.test(s) && !/^-?\d{1,3}(\.\d{3})+,\d+$/.test(s)) return NaN; s = s.replace(/\./g, ''); }
+  s = s.replace(',', '.');
+  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  const n = parseFloat(s);
+  if (!isFinite(n) || Math.abs(n) > 1e9) return NaN;
+  if (!neg && n < 0) return NaN;
+  return Math.round(n * 100) / 100;
+}
+const isNum = x => typeof x === 'number' && isFinite(x);
+const fmtNum = (n, money) => isNum(n) ? n.toLocaleString('de-DE', { minimumFractionDigits: money && !Number.isInteger(n) ? 2 : 0, maximumFractionDigits: 2 }) : '';
+const fmtEur = (n, dec) => (isNum(n) ? n : 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: dec ?? (Number.isInteger(Math.round((n || 0) * 100) / 100) ? 0 : 2), maximumFractionDigits: dec ?? 2 });
+const numCsv = n => String(n).replace('.', ',');
+
+/* ---------- Prüfungen ---------- */
+const IBAN_LEN = { DE: 22, AT: 20, CH: 21, LI: 21, LU: 20, NL: 18, BE: 16, FR: 27, IT: 27, ES: 24, PT: 25, PL: 28, CZ: 24, DK: 18, SE: 24, FI: 18, NO: 15, GB: 22, IE: 22, HR: 21, SI: 19, SK: 24, HU: 28, GR: 27, RO: 24, BG: 22, MT: 31, CY: 28, EE: 20, LV: 21, LT: 20, MC: 27, SM: 27, TR: 26 };
+function checkIban(raw) {
+  const s = String(raw || '').replace(/\s+/g, '').toUpperCase();
+  if (!s) return 'empty';
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(s)) return 'format';
+  const L = IBAN_LEN[s.slice(0, 2)];
+  if (L ? s.length !== L : (s.length < 15 || s.length > 34)) return 'len';
+  const r = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, c => c.charCodeAt(0) - 55);
+  let m = 0; for (const ch of r) m = (m * 10 + +ch) % 97;
+  return m === 1 ? 'ok' : 'check';
+}
+function ibanMsg(raw) {
+  raw = String(raw || '').replace(/\s+/g, '').toUpperCase();
+  const r = checkIban(raw), L = IBAN_LEN[raw.slice(0, 2)];
+  if (r === 'empty') return { cls: '', text: 'Für Lastschriften und Erstattungen. Falls gerade nicht zur Hand, später nachtragen.' };
+  if (r === 'ok') return { cls: 'ok', text: '✓ IBAN ist gültig' };
+  const prefixOk = /^([A-Z]{1,2}|[A-Z]{2}\d{1,2}|[A-Z]{2}\d{2}[A-Z0-9]*)$/.test(raw);
+  if (!prefixOk) return { cls: 'err', bad: 1, text: 'Bitte prüfen – eine IBAN beginnt mit zwei Buchstaben (z. B. DE) und zwei Ziffern.' };
+  if (L && raw.length > L) return { cls: 'err', bad: 1, text: `Zu lang – eine ${raw.slice(0, 2)}-IBAN hat ${L} Zeichen.` };
+  if (L && raw.length < L) return { cls: '', partial: 1, text: `Noch nicht vollständig – ${raw.length} von ${L} Zeichen.` };
+  if (!L && raw.length < 15) return { cls: '', partial: 1, text: 'Noch nicht vollständig.' };
+  if (r === 'check') return { cls: 'err', bad: 1, text: 'Prüfziffer passt nicht – bitte auf Tippfehler prüfen.' };
+  return { cls: 'err', bad: 1, text: 'Bitte IBAN prüfen.' };
+}
+function stidMsg(raw) {
+  raw = String(raw || '').replace(/\D/g, '');
+  const r = checkStid(raw);
+  if (r === 'empty') return { cls: '', text: '11 Ziffern – steht auf der Lohnsteuerbescheinigung oder dem Steuerbescheid.' };
+  if (r === 'ok') return { cls: 'ok', text: '✓ Steuer-ID ist gültig' };
+  if (raw[0] === '0') return { cls: 'err', bad: 1, text: 'Eine Steuer-ID beginnt nie mit 0.' };
+  if (r === 'len') return { cls: '', partial: 1, text: `Noch nicht vollständig – ${raw.length} von 11 Ziffern.` };
+  if (r === 'check') return { cls: 'err', bad: 1, text: 'Prüfziffer passt nicht – bitte auf Tippfehler prüfen.' };
+  return { cls: 'err', bad: 1, text: 'Diese Nummer kann keine gültige Steuer-ID sein – bitte prüfen.' };
+}
+const fmtIban = s => String(s || '').replace(/\s+/g, '').toUpperCase().replace(/(.{4})/g, '$1 ').trim();
+function checkStid(raw) {
+  const s = String(raw || '').replace(/\D/g, '');
+  if (!s) return 'empty';
+  if (s.length !== 11) return 'len';
+  if (s[0] === '0') return 'format';
+  const first = s.slice(0, 10), cnt = {};
+  for (const c of first) cnt[c] = (cnt[c] || 0) + 1;
+  const multi = Object.values(cnt).filter(x => x > 1);
+  if (multi.length !== 1 || multi[0] > 3) return 'format';
+  if (multi[0] === 3 && /(\d)\1\1/.test(first)) return 'format';
+  let p = 10;
+  for (let i = 0; i < 10; i++) { let x = (+s[i] + p) % 10; if (x === 0) x = 10; p = (x * 2) % 11; }
+  let c = 11 - p; if (c === 10) c = 0;
+  return c === +s[10] ? 'ok' : 'check';
+}
+const fmtStid = s => { const x = String(s || '').replace(/\D/g, '').slice(0, 11); return [x.slice(0, 2), x.slice(2, 5), x.slice(5, 8), x.slice(8, 11)].filter(Boolean).join(' '); };
+const checkMail = s => !s || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+
+/* ---------- PLZ-Verzeichnis (lokal, keine Übertragung) ---------- */
+let PLZ = null, plzState = 'loading';
+fetch('plz.json', { cache: 'force-cache' })
+  .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+  .then(j => { PLZ = j; plzState = 'ok'; if ($('#st-plz')) updatePlz(false); })
+  .catch(() => { plzState = 'fail'; if ($('#st-plz')) updatePlz(false); });
+
+/* ---------- Render: Rahmen ---------- */
+const app = $('#app');
+function header(mini) {
+  const sub = BERATER ? `Vorbereitet von ${esc(BERATER)}` : 'Ihre persönliche Haushaltsaufnahme';
+  if (mini) return `<div class="mini"><div class="avatar">${ico('shield', 20)}</div><div><b>Ihre Finanzanalyse</b><span>${sub}</span></div></div>`;
+  return `<header class="profile"><div class="avatar">${ico('shield', 40, 1.7)}</div><h1>Ihre Finanzanalyse</h1><p>${sub}</p>
+    <div class="badges"><span class="pill-t">${ico('lock', 14, 2)} Daten bleiben auf Ihrem Gerät</span><span class="pill-t">${ico('clock', 14, 2)} Jederzeit unterbrechen</span></div></header>`;
+}
+let view = 'start';
+function route() {
+  const m = location.hash.match(/^#(kurz|voll)\/(\d+)$/);
+  if (m) { S.version = m[1]; S.step = Math.max(0, Math.min(+m[2] - 1, FLOW[m[1]].length - 1)); view = 'step'; save(); }
+  else view = 'start';
+  render();
+  window.scrollTo(0, 0);
+}
+function go(step) { const h = `#${S.version}/${step + 1}`; if (location.hash === h) route(); else location.hash = h; }
+function render() { view === 'start' ? renderStart() : renderStepView(); }
+
+function renderStart() {
+  const has = hasData();
+  const flow = S.version && FLOW[S.version];
+  const when = S.updated ? new Date(S.updated).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  app.innerHTML = `${header(false)}
+  <nav aria-label="Version wählen">
+    ${has && flow ? `<button class="link primary" data-act="resume"><span class="li">${ico('play', 20)}</span><span class="lt"><b>Weitermachen</b><span>${VNAME[S.version]} · Schritt ${Math.min(S.step + 1, flow.length)} von ${flow.length}${when ? ' · gespeichert ' + when : ''}</span></span><span class="chev">${ico('chev', 20)}</span></button>` : ''}
+    <button class="link${has && flow ? '' : ' primary'}" data-act="start" data-v="kurz"><span class="li">${ico('zap', 22)}</span><span class="lt"><b>Schnell-Check <span class="tag">ca. 10 Min.</span></b><span>Die wichtigsten Zahlen – ideal für den Einstieg</span></span><span class="chev">${ico('chev', 20)}</span></button>
+    <button class="link" data-act="start" data-v="voll"><span class="li">${ico('list', 22)}</span><span class="lt"><b>Ausführliche Analyse <span class="tag">ca. 30–40 Min.</span></b><span>Alle Posten im Detail – für ein genaues Ergebnis</span></span><span class="chev">${ico('chev', 20)}</span></button>
+    <button class="link ghost" data-act="load"><span class="li">${ico('upload', 20)}</span><span class="lt"><b>Gespeicherte Datei öffnen</b><span>Eine zuvor heruntergeladene .json-Datei fortsetzen</span></span><span class="chev">${ico('chev', 20)}</span></button>
+  </nav>
+  <section class="howto"><h3>So funktioniert's</h3><ol>
+    <li>Version wählen und Schritt für Schritt ausfüllen – leere Felder bedeuten „trifft nicht zu“.</li>
+    <li>Alles wird automatisch auf diesem Gerät gespeichert. Sie können jederzeit pausieren.</li>
+    <li>Am Ende erhalten Sie eine Übersicht und eine Datei für Ihr Beratungsgespräch.</li></ol></section>
+  <p class="foot">${ico('lock', 13, 2).replace('<svg', '<svg style="display:inline;vertical-align:-2px"')} Ihre Angaben werden nicht übertragen, sondern nur lokal in diesem Browser gespeichert.${has ? `<br><button data-act="reset">Alle Daten auf diesem Gerät löschen</button>` : ''}</p>`;
+}
+function hasData() {
+  const d = D();
+  return Object.values(d.st).some(Boolean) || Object.values(d.v).some(o => o && Object.values(o).some(x => x !== '' && x != null && x !== false)) || d.hh.erw != null;
+}
+
+function renderStepView() {
+  const flow = FLOW[S.version], key = flow[S.step], stp = STEPS[key];
+  const rest = flow.slice(S.step).reduce((a, k) => a + STEPS[k].min, 0);
+  const pct = Math.round((S.step) / (flow.length - 1) * 100);
+  let body = stp.render ? stp.render() : renderGroups(stp);
+  if (stp.extra) body = stp.extra() + body;
+  app.innerHTML = `${header(true)}
+   <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt"><i style="width:${Math.max(pct, 3)}%"></i></div>
+   <div class="meta"><span>${stp.isSummary ? VNAME[S.version] + ' · abgeschlossen' : `Schritt ${S.step + 1} von ${flow.length} · noch ca. ${rest} Min.`}</span><span class="saved">${ico('check', 13, 2.4).replace('<svg', '<svg style="display:inline;vertical-align:-2px"')} gespeichert</span></div>
+   <section class="card" id="card">
+     <div class="step-h"><span class="li">${ico(stp.icon, 22)}</span><h2 tabindex="-1">${esc(stp.title)}</h2></div>
+     ${stp.intro ? `<p class="intro">${esc(stp.intro)}</p>` : '<div style="height:12px"></div>'}
+     <div id="body">${body}</div>
+   </section>
+   <div class="nav noprint">
+     <button class="btn btn-s" data-act="back" aria-label="Zurück">${ico('left', 20, 2.2)}<span>${S.step === 0 ? 'Start' : 'Zurück'}</span></button>
+     ${stp.isSummary ? `<button class="btn btn-p" data-act="home">Zur Startseite</button>` : `<button class="btn btn-p" data-act="next">${S.step === flow.length - 2 ? 'Zur Übersicht' : 'Weiter'} ${ico('right', 20, 2.2)}</button>`}
+   </div>`;
+  const h = $('h2', app); if (h) h.focus({ preventScroll: true });
+  if (key === 'stamm') updatePlz(false, true);
+}
+
+/* ---------- Render: Posten ---------- */
+function renderGroups(stp) {
+  return stp.groups.map(([t, ids]) => {
+    const rows = ids.filter(visible).map(renderItem).join('');
+    if (!rows) return '';
+    return (t ? `<div class="group-t">${esc(t)}</div>` : '') + rows;
+  }).join('') + `<p class="help" style="margin-top:14px">Leer gelassen = trifft nicht zu. Beträge mit Komma, z. B. 49,90.</p>`;
+}
+const isFilled = id => {
+  const it = I[id], v = D().v[id] || {};
+  if (it.t === 'credit') return !!v.on;
+  return isNum(v.a) && v.a !== 0;
+};
+function numInput(id, f, val, cls = '', neg = false, aria = '') {
+  return `<div class="num ${cls}"><input type="text" inputmode="${neg ? 'text' : 'decimal'}" autocomplete="off" data-id="${id}" data-f="${f}" data-k="num"${neg ? ' data-neg="1"' : ''} value="${esc(fmtNum(val, !cls))}" aria-label="${esc(aria)}" placeholder="0"></div>`;
+}
+const monthSelect = (id, f, val, first) => `<select data-id="${id}" data-f="${f}" data-k="int" aria-label="Monat"><option value="">${first}</option>${MONL.map((m, i) => `<option value="${i}"${val === i ? ' selected' : ''}>${m}</option>`).join('')}</select>`;
+function renderItem(id) {
+  const it = I[id], v = D().v[id] || {};
+  const nameLabel = it.custom ? `<input type="text" data-id="${id}" data-f="n" data-k="text" value="${esc(v.n || '')}" placeholder="${esc(it.label)} – Bezeichnung" maxlength="60" aria-label="Bezeichnung">` : `<label for="in-${id}">${esc(it.label)}</label>`;
+  const hint = it.hint ? `<small>${esc(it.hint)}</small>` : '';
+  const filled = isFilled(id) ? ' filled' : '';
+  if (it.t === 'credit') return renderCredit(id);
+  if (it.t === 'money') {
+    return `<div class="row${filled}" data-row="${id}"><div class="row-main"><div class="row-l">${nameLabel}${hint}</div>${numInput(id, 'a', v.a, '', false, it.label).replace('<input', `<input id="in-${id}"`)}</div></div>`;
+  }
+  if (it.t === 'event') {
+    const m = v.m ?? it.dm ?? '';
+    const miss = isFilled(id) && m === '' ? `<div class="err">Bitte Monat wählen.</div>` : '';
+    return `<div class="row${filled}" data-row="${id}"><div class="row-main"><div class="row-l">${nameLabel}${hint}</div>${numInput(id, 'a', v.a, '', it.neg, it.label).replace('<input', `<input id="in-${id}"`)}</div>
+      <div class="row-x"><span class="opt">${it.mlabel === 'ab' ? 'Ab' : 'Im'} Monat</span>${monthSelect(id, 'm', m === '' ? '' : +m, 'Monat wählen')}</div>${miss}</div>`;
+  }
+  if (it.t === 'cost') {
+    const per = v.p || it.per, full = S.version === 'voll';
+    const pm = isNum(v.a) && per !== 'Monatlich' ? `<span class="permon">${per === 'Einmalig' ? 'nicht monatlich' : '≈ ' + fmtEur(v.a * PERF[per], 2) + ' / Monat'}</span>` : '';
+    const due = full && per !== 'Monatlich' ? monthSelect(id, 'm', isNum(v.m) ? v.m : '', 'Fällig im …') : '';
+    const anb = full && it.blk === 'fix' && !it.nis ? `<input type="text" data-id="${id}" data-f="an" data-k="text" value="${esc(v.an || '')}" placeholder="Anbieter (optional)" maxlength="60" aria-label="Anbieter">` : '';
+    const lbl = it.fixedName && !it.custom ? `<label for="in-${id}">${esc(it.label)}</label>` : nameLabel;
+    return `<div class="row${filled}${it.custom ? ' name' : ''}" data-row="${id}"><div class="row-main"><div class="row-l">${lbl}${hint}</div>${numInput(id, 'a', v.a, '', false, it.label).replace('<input', `<input id="in-${id}"`)}</div>
+      <div class="row-x"><select data-id="${id}" data-f="p" data-k="text" aria-label="Zahlweise">${PER.map(p => `<option${p === per ? ' selected' : ''}>${p}</option>`).join('')}</select>${due}${anb}${pm}</div></div>`;
+  }
+  return '';
+}
+function renderCredit(id) {
+  const it = I[id], v = D().v[id] || {}, full = S.version === 'voll';
+  const head = `<button class="pick" type="button" data-act="toggle" data-id="${id}" aria-pressed="${!!v.on}"><span class="box">${v.on ? ico('check', 16, 3) : ''}</span><span class="row-l"><span class="rl">${esc(it.custom ? (v.n || it.label) : it.label)}</span>${v.on && isNum(v.rate) && v.rate > 0 ? `<small>${fmtEur(v.rate)} / Monat</small>` : ''}</span></button>`;
+  if (!v.on) return `<div class="row" data-row="${id}">${head}</div>`;
+  const z = v.z, zc = isNum(z) && z > 0 ? (z < 4 ? ['good', 'Günstiger Zins – kann stehen bleiben'] : z <= 6 ? ['mid', 'Mittlerer Zins – prüfen lohnt sich'] : ['bad', 'Hoher Zins – Umschuldung prüfen']) : null;
+  const f = (lbl, field, cls, opt) => `<div><div class="lbl">${lbl}${opt ? ' <span class="opt">(falls bekannt)</span>' : ''}</div>${numInput(id, field, v[field], cls, false, lbl)}</div>`;
+  return `<div class="row filled on" data-row="${id}">${head}
+    <div class="cr-f">
+      ${it.custom ? `<div style="grid-column:1/-1"><div class="lbl">Bezeichnung</div><input type="text" data-id="${id}" data-f="n" data-k="text" value="${esc(v.n || '')}" placeholder="z. B. Kredit für Küche" maxlength="60"></div>` : ''}
+      ${f('Monatsrate', 'rate', '')}${f('Restschuld', 'rs', '')}
+      ${f('Zinssatz', 'z', 'pct', !full)}${full ? f('Restlaufzeit', 'lz', 'yrs', true) : ''}
+      ${full ? `<div style="grid-column:1/-1"><div class="lbl">Bank / Anbieter <span class="opt">(optional)</span></div><input type="text" data-id="${id}" data-f="an" data-k="text" value="${esc(v.an || '')}" maxlength="60"></div>` : ''}
+    </div>${zc ? `<div class="zins ${zc[0]}">${zc[1]}</div>` : ''}</div>`;
+}
+
+/* ---------- Render: Spezialschritte ---------- */
+function renderStamm() {
+  const s = D().st;
+  const anr = ['Herr', 'Frau', 'Divers'];
+  const im = ibanMsg(s.iban), sm = stidMsg(s.steuerid);
+  return `
+   <div class="q"><div class="lbl" id="l-anrede">Anrede</div><div class="seg" role="group" aria-labelledby="l-anrede" data-req="anrede">${anr.map(a => `<button type="button" data-act="seg" data-path="st.anrede" data-val="${a}" aria-pressed="${s.anrede === a}">${a}</button>`).join('')}</div><div class="help err" data-err="anrede"></div></div>
+   <div class="field"><label for="st-titel">Titel <span class="opt">(optional)</span></label><input id="st-titel" data-st="titel" value="${esc(s.titel || '')}" placeholder="z. B. Dr." autocomplete="honorific-prefix" maxlength="30"></div>
+   <div class="grid g-2">
+     <div class="field"><label for="st-vorname">Vorname</label><input id="st-vorname" data-st="vorname" value="${esc(s.vorname || '')}" autocomplete="given-name" maxlength="60"><div class="help err" data-err="vorname"></div></div>
+     <div class="field"><label for="st-nachname">Nachname</label><input id="st-nachname" data-st="nachname" value="${esc(s.nachname || '')}" autocomplete="family-name" maxlength="60"><div class="help err" data-err="nachname"></div></div>
+   </div>
+   <div class="group-t">Adresse</div>
+   <div class="grid g-plz">
+     <div class="field"><label for="st-plz">PLZ</label><input id="st-plz" data-st="plz" value="${esc(s.plz || '')}" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="12345"></div>
+     <div class="field"><label for="st-ort">Ort <span class="auto" id="ort-auto"${s.ortAuto ? '' : ' hidden'}>automatisch ergänzt</span></label><input id="st-ort" data-st="ort" value="${esc(s.ort || '')}" autocomplete="address-level2" maxlength="60" placeholder="wird ergänzt"></div>
+   </div>
+   <div class="help" id="plz-help" style="margin:-8px 0 8px"></div><div class="chips" id="plz-chips" style="margin:-4px 0 12px"></div>
+   <div class="grid g-str">
+     <div class="field"><label for="st-strasse">Straße</label><input id="st-strasse" data-st="strasse" value="${esc(s.strasse || '')}" autocomplete="address-line1" maxlength="80"><div class="help err" data-err="strasse"></div></div>
+     <div class="field"><label for="st-hnr">Nr.</label><input id="st-hnr" data-st="hnr" value="${esc(s.hnr || '')}" maxlength="10" autocomplete="off"><div class="help err" data-err="hnr"></div></div>
+   </div>
+   <div class="group-t">Bank & Steuer</div>
+   <div class="field"><label for="st-iban">IBAN</label><input id="st-iban" data-st="iban" value="${esc(fmtIban(s.iban))}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="42" placeholder="DE00 0000 0000 0000 0000 00" class="${im.bad ? 'invalid' : ''}"><div class="help ${im.cls}" id="iban-help">${im.text}</div></div>
+   <div class="field"><label for="st-steuerid">Steuer-Identifikationsnummer</label><input id="st-steuerid" data-st="steuerid" value="${esc(fmtStid(s.steuerid))}" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="12 345 678 901" class="${sm.bad ? 'invalid' : ''}"><div class="help ${sm.cls}" id="stid-help">${sm.text}</div></div>
+   <div class="group-t">Kontakt <span class="opt" style="text-transform:none;letter-spacing:0">(optional)</span></div>
+   <div class="grid g-2">
+     <div class="field"><label for="st-email">E-Mail</label><input id="st-email" data-st="email" type="email" value="${esc(s.email || '')}" autocomplete="email" maxlength="100"><div class="help err" data-err="email"></div></div>
+     <div class="field"><label for="st-tel">Telefon</label><input id="st-tel" data-st="tel" type="tel" value="${esc(s.tel || '')}" autocomplete="tel" maxlength="30"></div>
+   </div>`;
+}
+function updatePlz(changed, initial) {
+  const s = D().st, help = $('#plz-help'), chips = $('#plz-chips'), ort = $('#st-ort');
+  if (!help) return;
+  const plz = s.plz || '';
+  chips.innerHTML = ''; help.className = 'help'; help.textContent = '';
+  if (plz.length < 5) { if (plz.length && !initial) help.textContent = 'Bitte 5-stellige Postleitzahl eingeben.'; return; }
+  if (plzState === 'loading') { help.textContent = 'Ort wird gesucht …'; return; }
+  if (plzState === 'fail') { help.className = 'help warn'; help.textContent = 'Ortsverzeichnis nicht verfügbar – bitte Ort selbst eintragen.'; return; }
+  const orte = PLZ[plz];
+  if (!orte) { help.className = 'help warn'; help.textContent = 'Diese PLZ ist uns nicht bekannt – bitte prüfen oder Ort selbst eintragen.'; if (changed && s.ortAuto) { s.ort = ''; s.ortAuto = false; ort.value = ''; $('#ort-auto').hidden = true; save(); } return; }
+  if (changed || !s.ort) {
+    if (orte.length === 1) { s.ort = orte[0]; s.ortAuto = true; }
+    else if (!orte.includes(s.ort)) { s.ort = ''; s.ortAuto = false; }
+    ort.value = s.ort || ''; $('#ort-auto').hidden = !s.ortAuto; ort.classList.remove('invalid'); save();
+  }
+  if (orte.length > 1) {
+    help.textContent = 'Zu dieser PLZ gehören mehrere Orte – bitte auswählen:';
+    chips.innerHTML = orte.map(o => `<button type="button" class="chip" data-act="ort" data-val="${esc(o)}" aria-pressed="${s.ort === o}">${esc(o)}</button>`).join('');
+  }
+}
+function validateStamm(show = true) {
+  const s = D().st, errs = {};
+  if (!s.anrede) errs.anrede = 'Bitte Anrede wählen.';
+  if (!(s.vorname || '').trim()) errs.vorname = 'Bitte Vornamen eingeben.';
+  if (!(s.nachname || '').trim()) errs.nachname = 'Bitte Nachnamen eingeben.';
+  if (!/^\d{5}$/.test(s.plz || '')) errs.plz = 'Bitte 5-stellige PLZ eingeben.';
+  if (!(s.ort || '').trim()) errs.ort = 'Bitte Ort eingeben bzw. auswählen.';
+  if (!(s.strasse || '').trim()) errs.strasse = 'Bitte Straße eingeben.';
+  if (!(s.hnr || '').trim()) errs.hnr = 'Bitte Hausnummer eingeben.';
+  const ib = checkIban(s.iban); if (ib !== 'ok' && ib !== 'empty') errs.iban = 1;
+  const sd = checkStid(s.steuerid); if (sd !== 'ok' && sd !== 'empty') errs.steuerid = 1;
+  if (!checkMail(s.email)) errs.email = 'Bitte E-Mail-Adresse prüfen.';
+  if (!show) return !Object.keys(errs).length;
+  $$('[data-err]').forEach(e => e.textContent = errs[e.dataset.err] || '');
+  $$('[data-st]').forEach(e => e.classList.toggle('invalid', !!errs[e.dataset.st]));
+  const anr = $('[data-req=anrede]'); if (anr) anr.style.outline = errs.anrede ? '2px solid rgba(180,65,14,.4)' : '';
+  anr && (anr.style.borderRadius = '12px');
+  if (errs.plz || errs.ort) { const h = $('#plz-help'); h.className = 'help err'; h.textContent = errs.plz || errs.ort; }
+  if (errs.iban) { const h = $('#iban-help'); h.className = 'help err'; }
+  if (errs.steuerid) { const h = $('#stid-help'); h.className = 'help err'; }
+  const first = Object.keys(errs)[0];
+  if (first) {
+    const el = first === 'anrede' ? $('[data-req=anrede] button') : $(`[data-st="${first}"]`);
+    if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => el.focus({ preventScroll: true }), 300); }
+    return false;
+  }
+  return true;
+}
+function renderHaushalt() {
+  const h = D().hh;
+  const seg = (path, vals, cur, lbls) => `<div class="seg" role="group">${vals.map((v, i) => `<button type="button" data-act="seg" data-path="${path}" data-val="${v}" aria-pressed="${cur === v}">${lbls ? lbls[i] : v}</button>`).join('')}</div>`;
+  return `
+   <div class="q"><div class="lbl">Wie viele Erwachsene leben im Haushalt?</div>${seg('hh.erw', [1, 2], h.erw, ['1 – nur ich', '2 – mit Partner:in'])}</div>
+   <div class="q"><div class="lbl">Kinder mit Kindergeldanspruch</div>
+     <div class="stepper"><button type="button" data-act="kids" data-d="-1" aria-label="Weniger" ${h.kinder <= 0 ? 'disabled' : ''}>−</button><output aria-live="polite">${h.kinder || 0}</output><button type="button" data-act="kids" data-d="1" aria-label="Mehr" ${h.kinder >= 12 ? 'disabled' : ''}>+</button></div></div>
+   <div class="q"><div class="lbl">Wohnen Sie im eigenen Haus / in der eigenen Wohnung?</div>${seg('hh.eigentum', ['Ja', 'Nein'], h.eigentum)}</div>
+   <div class="q"><div class="lbl">Ist Ihr Einkommen schwankend oder sind Sie selbstständig?</div>${seg('hh.schwankend', ['Ja', 'Nein'], h.schwankend)}</div>`;
+}
+function kindergeldNote() {
+  const k = D().hh.kinder || 0;
+  return k > 0 ? `<div class="note ok">${ico('check', 18, 2.2)}<span>Kindergeld wird automatisch berücksichtigt: ${k} × ${fmtEur(KINDERGELD)} = <b>${fmtEur(k * KINDERGELD)}</b> pro Monat.</span></div>` : '';
+}
+function renderKredite() {
+  const h = D().hh, full = S.version === 'voll';
+  const seg = `<div class="seg" role="group">${['Ja', 'Nein'].map(v => `<button type="button" data-act="seg" data-path="hh.kredite" data-val="${v}" aria-pressed="${h.kredite === v}">${v}</button>`).join('')}</div>`;
+  let html = `<div class="q"><div class="lbl">Haben Sie laufende Kredite oder Finanzierungen?</div>${seg}</div>`;
+  if (h.kredite === 'Ja') {
+    html += `<div class="group-t">Welche? Antippen zum Auswählen</div>` + KR.map(renderCredit).join('');
+    if (full) html += KRC.map(renderCredit).join('');
+    html += `<p class="help">Die Werte finden Sie im Kreditvertrag oder Online-Banking. Ein ungefährer Wert genügt.</p>`;
+  }
+  return html;
+}
+function renderZiele() {
+  const d = D();
+  return `<div class="interests">${INTERESTS.map(x => `<div class="row${d.interessen.includes(x) ? ' filled' : ''}"><button class="pick" type="button" data-act="interest" data-val="${esc(x)}" aria-pressed="${d.interessen.includes(x)}"><span class="box">${d.interessen.includes(x) ? ico('check', 16, 3) : ''}</span><span class="row-l"><span class="rl" style="font-size:14.5px">${esc(x)}</span></span></button></div>`).join('')}</div>
+   <div class="field" style="margin-top:18px"><label for="ziele">Was ist Ihnen finanziell am wichtigsten? <span class="opt">(optional)</span></label><textarea id="ziele" data-free="ziele" maxlength="1500" placeholder="z. B. Eigenheim in 5 Jahren, früher in Rente gehen, Kinder absichern …">${esc(d.ziele)}</textarea></div>`;
+}
+
+/* ---------- Auswertung ---------- */
+function activeIds() {
+  const ids = new Set();
+  const stepIds = k => { const s = STEPS[k]; if (s.groups) s.groups.forEach(([, a]) => a.forEach(i => ids.add(i))); if (k === 'kredite') { KR.forEach(i => ids.add(i)); if (S.version === 'voll') KRC.forEach(i => ids.add(i)); } };
+  FLOW[S.version].forEach(stepIds);
+  return [...ids].filter(id => visible(id) && (I[id].t !== 'credit' || D().hh.kredite === 'Ja'));
+}
+const monthly = id => { const it = I[id], v = D().v[id] || {}; if (it.t === 'cost') return isNum(v.a) ? v.a * PERF[v.p || it.per] : 0; if (it.t === 'credit') return v.on && isNum(v.rate) ? v.rate : 0; return isNum(v.a) ? v.a : 0; };
+function totals() {
+  const ids = activeIds(), d = D();
+  let inc = (d.hh.kinder || 0) * KINDERGELD, exp = 0, assets = 0, immo = 0, debt = 0;
+  for (const id of ids) {
+    const it = I[id], v = d.v[id] || {};
+    if (it.t === 'money' && it.inc) inc += monthly(id);
+    if (it.t === 'money' && it.asset) assets += monthly(id);
+    if (it.immo) immo += monthly(id);
+    if (it.t === 'cost' && !it.nis) exp += monthly(id);
+    if (it.t === 'credit' && v.on) { exp += monthly(id); if (isNum(v.rs)) debt += v.rs; }
+  }
+  return { inc, exp, free: inc - exp, assets, immo, debt };
+}
+function itemValueText(id) {
+  const it = I[id], v = D().v[id] || {};
+  if (it.t === 'credit') {
+    if (!v.on) return null;
+    const p = []; if (isNum(v.rate)) p.push(fmtEur(v.rate) + '/Mon.'); if (isNum(v.rs)) p.push('Rest ' + fmtEur(v.rs, 0)); if (isNum(v.z)) p.push(fmtNum(v.z) + ' %'); if (isNum(v.lz)) p.push(fmtNum(v.lz) + ' J.');
+    return p.join(' · ') || 'ja (ohne Angaben)';
+  }
+  if (!isNum(v.a) || v.a === 0) return null;
+  if (it.t === 'cost') { const per = v.p || it.per; return fmtEur(v.a) + (per === 'Monatlich' ? ' / Mon.' : ' ' + per.toLowerCase()) + (isNum(v.m) && per !== 'Monatlich' ? ` (${MON[v.m]})` : ''); }
+  if (it.t === 'event') { const m = v.m ?? it.dm; return fmtEur(v.a) + (m !== undefined && m !== '' ? ` ${it.mlabel} ${MONL[m]}` : ' (Monat fehlt)'); }
+  return fmtEur(v.a) + (it.mon ? ' / Mon.' : '');
+}
+const itemLabel = id => { const it = I[id], v = D().v[id] || {}; return it.custom ? (v.n || it.label) : it.label; };
+
+function renderSummary() {
+  const d = D(), s = d.st, t = totals(), flow = FLOW[S.version];
+  const sec = (title, rows, step) => `<div class="sum-s"><h3>${esc(title)}${step >= 0 ? `<button type="button" class="noprint" data-act="goto" data-step="${step}">${ico('edit', 14, 2)} Bearbeiten</button>` : ''}</h3>${rows.length ? `<dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : '<p class="empty">Keine Angaben</p>'}</div>`;
+  const stammRows = [
+    ['Name', [s.anrede !== 'Divers' ? s.anrede : '', s.titel, s.vorname, s.nachname].filter(Boolean).join(' ')],
+    ['Adresse', [[s.strasse, s.hnr].filter(Boolean).join(' '), [s.plz, s.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ')],
+    ['IBAN', s.iban ? fmtIban(s.iban) : '– noch offen'],
+    ['Steuer-ID', s.steuerid ? fmtStid(s.steuerid) : '– noch offen'],
+  ];
+  if (s.email) stammRows.push(['E-Mail', s.email]); if (s.tel) stammRows.push(['Telefon', s.tel]);
+  const hh = d.hh;
+  const hhRows = [['Erwachsene', hh.erw ?? '–'], ['Kinder', String(hh.kinder || 0)], ['Wohneigentum', hh.eigentum || '–'], ['Einkommen schwankend', hh.schwankend || '–']];
+  if (hh.kinder > 0) hhRows.push(['Kindergeld (automatisch)', fmtEur(hh.kinder * KINDERGELD) + ' / Mon.']);
+  let out = `
+   <div class="print-only"><h1 style="font-size:22px;margin:0 0 4px">Finanzanalyse – ${esc([s.vorname, s.nachname].filter(Boolean).join(' '))}</h1><p style="margin:0 0 16px;color:#5B6B82">${VNAME[S.version]} · Stand ${new Date().toLocaleDateString('de-DE')}</p></div>
+   <p class="intro noprint" style="margin-top:0">Danke! Prüfen Sie Ihre Angaben kurz und laden Sie anschließend die Datei für Ihr Beratungsgespräch herunter.</p>
+   <div class="kpis">
+     <div class="kpi main${t.free < 0 ? ' neg' : ''}"><span>Frei verfügbar pro Monat (vorläufig)</span><b>${fmtEur(t.free, 0)}</b></div>
+     <div class="kpi"><span>Einnahmen / Monat</span><b>${fmtEur(t.inc, 0)}</b></div>
+     <div class="kpi"><span>Ausgaben / Monat</span><b>${fmtEur(t.exp, 0)}</b></div>
+     <div class="kpi"><span>Rücklagen</span><b>${fmtEur(t.assets, 0)}</b></div>
+     <div class="kpi"><span>Restschulden</span><b>${fmtEur(t.debt, 0)}</b></div>
+   </div>
+   ${t.free < 0 ? `<div class="note">${ico('info', 18, 2)}<span>Die Ausgaben liegen aktuell über den Einnahmen. Keine Sorge – genau dafür ist das Gespräch da. Oft stecken Einsparungen in Verträgen und Abos.</span></div>` : ''}
+   ${sec('Persönliche Daten', stammRows, flow.indexOf('stamm'))}
+   ${sec('Haushalt', hhRows, flow.indexOf('haushalt'))}`;
+  const ids = new Set(activeIds());
+  flow.forEach((k, i) => {
+    if (['stamm', 'haushalt', 'summary', 'v_ziele'].includes(k)) return;
+    const stp = STEPS[k];
+    let list = [];
+    if (k === 'kredite') { list = [...KR, ...(S.version === 'voll' ? KRC : [])]; }
+    else stp.groups.forEach(([, a]) => list.push(...a));
+    const rows = list.filter(id => ids.has(id)).map(id => [itemLabel(id), itemValueText(id)]).filter(r => r[1]);
+    if (k === 'kredite' && d.hh.kredite === 'Nein') rows.push(['Kredite', 'keine']);
+    out += sec(stp.title, rows, i);
+  });
+  if (S.version === 'voll') {
+    const zr = d.interessen.map(x => [x, '✓']); if (d.ziele) zr.push(['Wichtigstes Ziel', d.ziele]);
+    out += sec('Ihre Wünsche', zr, flow.indexOf('v_ziele'));
+  }
+  out += `<div class="sum-s"><h3>Anmerkungen für Ihren Berater</h3><textarea data-free="notiz" maxlength="2000" placeholder="Optional – z. B. Fragen, Besonderheiten, befristete Einnahmen …">${esc(d.notiz)}</textarea></div>
+   <p class="disc">Vorläufige Übersicht auf Basis Ihrer Angaben. Jahresbeiträge sind auf den Monat umgerechnet; Arbeitgeberleistungen sowie Beiträge, die direkt vom Gehalt abgehen, sind nicht doppelt gezählt.</p>
+   <div class="actions noprint">
+     <button class="link primary" data-act="json"><span class="li">${ico('download', 22)}</span><span class="lt"><b>Datei für Ihren Berater speichern</b><span>Als .json herunterladen und z. B. per E-Mail senden</span></span><span class="chev">${ico('chev', 20)}</span></button>
+     <button class="link" data-act="print"><span class="li">${ico('print', 22)}</span><span class="lt"><b>Als PDF speichern / drucken</b><span>Übersicht für Ihre Unterlagen</span></span><span class="chev">${ico('chev', 20)}</span></button>
+     <button class="link" data-act="csv"><span class="li">${ico('table', 22)}</span><span class="lt"><b>Excel-Übertrag (.csv)</b><span>Werte mit Blatt und Zelle der Vorlage – für Berater</span></span><span class="chev">${ico('chev', 20)}</span></button>
+     <button class="link" data-act="reset"><span class="li danger">${ico('trash', 22)}</span><span class="lt"><b class="danger">Daten auf diesem Gerät löschen</b><span>Empfohlen an geteilten Geräten, nachdem Sie die Datei gespeichert haben</span></span></button>
+   </div>`;
+  return out;
+}
+
+/* ---------- Export ---------- */
+function cells() {
+  const d = D(), out = [], ids = activeIds();
+  const add = (sheet, cell, label, value) => out.push({ blatt: sheet, zelle: cell, bezeichnung: label, wert: value });
+  add(AL, 'C7', 'Aufnahmemonat', MON[new Date().getMonth()]);
+  if (d.hh.erw) add(AL, 'C8', 'Erwachsene im Haushalt', d.hh.erw);
+  add(AL, 'C9', 'Kinder (kindergeldberechtigt)', d.hh.kinder || 0);
+  if (d.hh.eigentum) add(AL, 'C11', 'Wohneigentum (selbstgenutzt)?', d.hh.eigentum);
+  if (d.hh.schwankend) add(AL, 'C12', 'Einkommen schwankend oder selbstständig?', d.hh.schwankend);
+  const hasStreamDetail = ids.some(id => I[id].blk === 'str' && isFilled(id));
+  for (const id of ids) {
+    const it = I[id], v = d.v[id] || {}, label = itemLabel(id);
+    if (it.t === 'money') { if (!isFilled(id)) continue; add(it.cell[0], it.cell[1], label, v.a); if (it.flag) add(it.flag[0], it.flag[1], label + ' – läuft?', '✓'); }
+    else if (it.t === 'event') {
+      if (!isFilled(id)) continue;
+      const m = v.m ?? it.dm;
+      add(EC, m !== undefined && m !== '' ? MCOL[m] + it.row : '(Monat fehlt) Zeile ' + it.row, label + (m !== undefined && m !== '' ? (it.mlabel === 'ab' ? ` – ab ${MON[m]} (Zelle überschreiben, gilt für Folgemonate)` : ` – im ${MON[m]}`) : ''), v.a);
+    } else if (it.t === 'cost') {
+      if (!isFilled(id)) continue;
+      if (id === 'fx_stream' && hasStreamDetail) continue; // Sammelposten nicht doppelt
+      const per = v.p || it.per;
+      if (it.custom || it.fixedName) add(AC, 'B' + it.row, 'Bezeichnung', it.fixedName || v.n || it.label);
+      add(AC, 'C' + it.row, label + ' – Betrag', v.a);
+      add(AC, 'D' + it.row, label + ' – Zahlweise', per);
+      if (isNum(v.m) && per !== 'Monatlich') add(AC, (it.blk === 'fix' ? 'G' : 'K') + it.row, label + ' – Fälligkeit', MONL[v.m]);
+      if (v.an && it.blk === 'fix') add(AC, 'I' + it.row, label + ' – Anbieter', v.an);
+    } else if (it.t === 'credit') {
+      if (!v.on) continue;
+      if (it.custom) add(AC, 'B' + it.row, 'Kredit – Bezeichnung', v.n || it.label);
+      if (isNum(v.rs)) add(AC, 'C' + it.row, label + ' – Restschuld', v.rs);
+      if (isNum(v.z)) add(AC, 'D' + it.row, label + ' – Zinssatz %', v.z);
+      if (isNum(v.rate)) add(AC, 'E' + it.row, label + ' – Monatsrate', v.rate);
+      if (isNum(v.lz)) add(AC, 'F' + it.row, label + ' – Restlaufzeit (J.)', v.lz);
+      if (v.an) add(AC, 'I' + it.row, label + ' – Anbieter', v.an);
+    }
+  }
+  return out;
+}
+function stammExport() {
+  const s = D().st;
+  return { anrede: s.anrede || '', titel: s.titel || '', vorname: s.vorname || '', nachname: s.nachname || '', strasse: s.strasse || '', hausnummer: s.hnr || '', plz: s.plz || '', ort: s.ort || '', iban: s.iban ? fmtIban(s.iban) : '', steuerId: s.steuerid ? fmtStid(s.steuerid) : '', email: s.email || '', telefon: s.tel || '' };
+}
+function fileBase() {
+  const s = D().st, n = [s.nachname, s.vorname].filter(Boolean).join('_').replace(/[^\wäöüÄÖÜß-]+/g, '_').slice(0, 60) || 'Kunde';
+  return `Finanzanalyse_${n}_${new Date().toISOString().slice(0, 10)}`;
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function exportJson() {
+  const t = totals();
+  const payload = {
+    format: 'finanzanalyse', schema: 1, version: VNAME[S.version], erstellt: new Date().toISOString(),
+    stammdaten: stammExport(),
+    haushalt: { erwachsene: D().hh.erw ?? null, kinder: D().hh.kinder || 0, wohneigentum: D().hh.eigentum ?? null, einkommenSchwankend: D().hh.schwankend ?? null, kredite: D().hh.kredite ?? null },
+    uebersicht: { einnahmenMonat: +t.inc.toFixed(2), ausgabenMonat: +t.exp.toFixed(2), freiMonat: +t.free.toFixed(2), ruecklagen: t.assets, immobilienwert: t.immo, restschulden: t.debt },
+    interessen: D().interessen, ziele: D().ziele, anmerkungen: D().notiz,
+    excelZellen: cells(),
+    rohdaten: { version: S.version, d: D() },
+  };
+  download(fileBase() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+}
+function exportCsv() {
+  const q = x => { const s = typeof x === 'number' ? numCsv(x) : String(x ?? ''); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const st = stammExport(), lines = [['Blatt', 'Zelle', 'Bezeichnung', 'Wert']];
+  const sl = { anrede: 'Anrede', titel: 'Titel', vorname: 'Vorname', nachname: 'Nachname', strasse: 'Straße', hausnummer: 'Hausnummer', plz: 'PLZ', ort: 'Ort', iban: 'IBAN', steuerId: 'Steuer-ID', email: 'E-Mail', telefon: 'Telefon' };
+  for (const k in sl) if (st[k]) lines.push(['Stammdaten', '', sl[k], st[k]]);
+  cells().forEach(c => lines.push([c.blatt, c.zelle, c.bezeichnung, c.wert]));
+  if (D().interessen.length) lines.push(['Hinweise', '', 'Interessen', D().interessen.join(', ')]);
+  if (D().ziele) lines.push(['Hinweise', '', 'Ziele', D().ziele]);
+  if (D().notiz) lines.push(['Hinweise', '', 'Anmerkungen', D().notiz]);
+  download(fileBase() + '_Excel.csv', '﻿' + lines.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+function importFile(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const j = JSON.parse(r.result);
+      const raw = j.rohdaten || j;
+      if (!raw || !raw.d || !FLOW[raw.version]) throw new Error('format');
+      S = normalize({ version: raw.version, step: 0, d: raw.d });
+      save();
+      go(FLOW[S.version].length - 1);
+    } catch (e) { alert('Diese Datei konnte nicht gelesen werden. Bitte eine von dieser Seite gespeicherte .json-Datei wählen.'); }
+  };
+  r.readAsText(file);
+}
+
+/* ---------- Ereignisse ---------- */
+function refreshRow(id) {
+  const row = $(`[data-row="${id}"]`); if (!row) return;
+  row.classList.toggle('filled', isFilled(id));
+  const it = I[id], v = D().v[id] || {};
+  if (it.t === 'cost') {
+    const per = v.p || it.per; let pm = $('.permon', row);
+    const txt = isNum(v.a) && per !== 'Monatlich' ? (per === 'Einmalig' ? 'nicht monatlich' : '≈ ' + fmtEur(v.a * PERF[per], 2) + ' / Monat') : '';
+    if (txt) { if (!pm) { pm = document.createElement('span'); pm.className = 'permon'; $('.row-x', row).appendChild(pm); } pm.textContent = txt; } else if (pm) pm.remove();
+  }
+  if (it.t === 'event') {
+    const m = v.m ?? it.dm ?? ''; let e = $('.err', row);
+    if (isFilled(id) && m === '') { if (!e) { e = document.createElement('div'); e.className = 'err'; e.textContent = 'Bitte Monat wählen.'; row.appendChild(e); } } else if (e) e.remove();
+  }
+  if (it.t === 'credit') {
+    let small = $('.pick small', row);
+    if (isNum(v.rate) && v.rate > 0) { if (!small) { small = document.createElement('small'); $('.pick .row-l', row).appendChild(small); } small.textContent = fmtEur(v.rate) + ' / Monat'; } else if (small) small.remove();
+    const z = v.z; let zl = $('.zins', row);
+    const zc = isNum(z) && z > 0 ? (z < 4 ? ['good', 'Günstiger Zins – kann stehen bleiben'] : z <= 6 ? ['mid', 'Mittlerer Zins – prüfen lohnt sich'] : ['bad', 'Hoher Zins – Umschuldung prüfen']) : null;
+    if (zc) { if (!zl) { zl = document.createElement('div'); row.appendChild(zl); } zl.className = 'zins ' + zc[0]; zl.textContent = zc[1]; } else if (zl) zl.remove();
+  }
+}
+app.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.st) return onStamm(el);
+  if (el.dataset.free) { D()[el.dataset.free] = el.value; return save(); }
+  const id = el.dataset.id; if (!id) return;
+  const f = el.dataset.f, k = el.dataset.k, v = V(id);
+  if (k === 'num') {
+    const n = parseNum(el.value, !!el.dataset.neg);
+    if (Number.isNaN(n)) { el.classList.add('invalid'); el.title = 'Bitte eine Zahl eingeben, z. B. 49,90'; return; }
+    el.classList.remove('invalid'); el.title = ''; v[f] = n;
+  } else if (k === 'int') v[f] = el.value === '' ? '' : +el.value;
+  else v[f] = el.value;
+  if (f === 'p') {
+    const row = $(`[data-row="${id}"]`);
+    if (S.version === 'voll' && row) { const tmp = document.createElement('div'); tmp.innerHTML = renderItem(id); row.replaceWith(tmp.firstElementChild); $(`[data-row="${id}"] select[data-f="p"]`)?.focus(); }
+  }
+  refreshRow(id); save();
+});
+app.addEventListener('focusout', e => {
+  const el = e.target;
+  if (el.dataset.k === 'num' && !el.classList.contains('invalid')) { const v = D().v[el.dataset.id] || {}; el.value = fmtNum(v[el.dataset.f], !el.parentElement.classList.contains('pct') && !el.parentElement.classList.contains('yrs')); }
+  if (el.dataset.st === 'iban') el.value = fmtIban(el.value);
+  if (el.dataset.st === 'steuerid') el.value = fmtStid(el.value);
+  if (el.dataset.st && el.dataset.st !== 'email' && el.dataset.st !== 'iban' && el.dataset.st !== 'steuerid') { const s = D().st; if (typeof s[el.dataset.st] === 'string' && s[el.dataset.st] !== s[el.dataset.st].trim()) { s[el.dataset.st] = s[el.dataset.st].trim(); el.value = s[el.dataset.st]; save(); } }
+});
+app.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+  e.preventDefault();
+  const f = $$('#card input, #card select, #card textarea').filter(x => x.offsetParent !== null);
+  const i = f.indexOf(e.target);
+  if (i >= 0 && i < f.length - 1) f[i + 1].focus(); else $('[data-act=next]')?.click();
+});
+function onStamm(el) {
+  const s = D().st, key = el.dataset.st;
+  let val = el.value;
+  if (key === 'plz') {
+    const digits = val.replace(/\D/g, '').slice(0, 5);
+    if (digits !== val) el.value = digits;
+    const changed = digits !== s.plz; s.plz = digits;
+    el.classList.remove('invalid');
+    if (changed) updatePlz(digits.length === 5);
+    return save();
+  }
+  if (key === 'ort') { s.ort = val; s.ortAuto = false; $('#ort-auto').hidden = true; $$('#plz-chips .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.val === val)); el.classList.remove('invalid'); return save(); }
+  if (key === 'iban') {
+    const raw = val.replace(/\s+/g, '').toUpperCase().slice(0, 34);
+    if (el.selectionStart === val.length) { const f = fmtIban(raw); if (f !== val) el.value = f; }
+    s.iban = raw;
+    const m = ibanMsg(raw), h = $('#iban-help');
+    h.textContent = m.text; h.className = 'help ' + m.cls; el.classList.toggle('invalid', !!m.bad);
+    return save();
+  }
+  if (key === 'steuerid') {
+    const raw = val.replace(/\D/g, '').slice(0, 11);
+    if (el.selectionStart === val.length) { const f = fmtStid(raw); if (f !== val) el.value = f; }
+    s.steuerid = raw;
+    const m = stidMsg(raw), h = $('#stid-help');
+    h.textContent = m.text; h.className = 'help ' + m.cls; el.classList.toggle('invalid', !!m.bad);
+    return save();
+  }
+  s[key] = val;
+  el.classList.remove('invalid');
+  const er = $(`[data-err="${key}"]`); if (er) er.textContent = '';
+  if (key === 'email' && val && checkMail(val)) el.classList.remove('invalid');
+  save();
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, flow = S.version && FLOW[S.version];
+  switch (a) {
+    case 'start': S.version = b.dataset.v; save(); go(0); break;
+    case 'resume': go(Math.min(S.step, FLOW[S.version].length - 1)); break;
+    case 'load': $('#file').value = ''; $('#file').click(); break;
+    case 'home': location.hash = ''; break;
+    case 'back': if (S.step === 0) location.hash = ''; else go(S.step - 1); break;
+    case 'next': {
+      const stp = STEPS[flow[S.step]];
+      if (stp.validate && !stp.validate()) return;
+      go(Math.min(S.step + 1, flow.length - 1)); break;
+    }
+    case 'goto': go(+b.dataset.step); break;
+    case 'seg': {
+      const [o, k] = b.dataset.path.split('.'); let val = b.dataset.val;
+      if (/^\d+$/.test(val)) val = +val;
+      D()[o][k] = val; save();
+      $$('button', b.parentElement).forEach(x => x.setAttribute('aria-pressed', x === b));
+      if (b.parentElement.dataset.req) { b.parentElement.style.outline = ''; const er = $(`[data-err="${b.parentElement.dataset.req}"]`); if (er) er.textContent = ''; }
+      if (b.dataset.path === 'hh.kredite') $('#body').innerHTML = renderKredite();
+      break;
+    }
+    case 'kids': { const h = D().hh; h.kinder = Math.max(0, Math.min(12, (h.kinder || 0) + +b.dataset.d)); save(); $('#body').innerHTML = renderHaushalt(); $(`[data-act=kids][data-d="${b.dataset.d}"]`)?.focus(); break; }
+    case 'toggle': { const v = V(b.dataset.id); v.on = !v.on; save(); const row = $(`[data-row="${b.dataset.id}"]`); const tmp = document.createElement('div'); tmp.innerHTML = renderCredit(b.dataset.id); row.replaceWith(tmp.firstElementChild); const nb = $(`[data-row="${b.dataset.id}"] .pick`); nb?.focus(); if (v.on) $(`[data-row="${b.dataset.id}"] input`)?.focus(); break; }
+    case 'interest': { const d = D(), x = b.dataset.val, i = d.interessen.indexOf(x); i >= 0 ? d.interessen.splice(i, 1) : d.interessen.push(x); save(); const on = i < 0; b.setAttribute('aria-pressed', on); b.closest('.row').classList.toggle('filled', on); $('.box', b).innerHTML = on ? ico('check', 16, 3) : ''; break; }
+    case 'ort': { const s = D().st; s.ort = b.dataset.val; s.ortAuto = true; $('#st-ort').value = s.ort; $('#st-ort').classList.remove('invalid'); $('#ort-auto').hidden = false; $$('#plz-chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); const h = $('#plz-help'); if (h.classList.contains('err')) { h.className = 'help'; h.textContent = 'Zu dieser PLZ gehören mehrere Orte – bitte auswählen:'; } save(); break; }
+    case 'json': exportJson(); break;
+    case 'csv': exportCsv(); break;
+    case 'print': window.print(); break;
+    case 'reset':
+      if (confirm('Wirklich alle Angaben auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.')) {
+        clearTimeout(saveT); try { localStorage.removeItem(STORE); } catch (err) { }
+        S = fresh(); if (location.hash) location.hash = ''; else render();
+      }
+      break;
+  }
+});
+$('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) importFile(f); });
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

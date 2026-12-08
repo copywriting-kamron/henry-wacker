@@ -16,3 +16,17 @@ Live-Version des Objekt-Checkers von Brot & Butter Immobilien.
 3. Deploy. Fertig.
 
 Einbettung auf bub-immo.de: Seite mit `?embed=1` im iframe laden (blendet Kopf und Fuß aus).
+
+---
+
+# Finanzanalyse (Kunden-Erfassung zur Vorlage „Vorteilsregal“)
+
+- `public/finanzcheck/index.html` – Seite im Linktree-Stil, erreichbar unter `/finanzcheck/`
+- `public/finanzcheck/plz.json` – PLZ → Ort (lokal, ca. 8.250 PLZ; Quelle: npm-Paket `german-zip-codes`, MIT)
+
+Zwei Versionen: **Schnell-Check** (~10 Min., 9 Schritte) und **Ausführliche Analyse** (~30–40 Min., 17 Schritte).
+Erster Schritt: Stammdaten (Anrede, Name, PLZ → Ort automatisch, Straße, IBAN- und Steuer-ID-Prüfung).
+
+- Daten bleiben im Browser (localStorage), nichts wird übertragen.
+- Am Ende: JSON-Datei für den Berater, PDF/Druck, CSV „Excel-Übertrag“ (Blatt + Zelle der Vorlage V37.1).
+- Optional: `?berater=Max%20Muster` zeigt „Vorbereitet von …“ an.
