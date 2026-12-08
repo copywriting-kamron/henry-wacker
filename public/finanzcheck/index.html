@@ -912,11 +912,34 @@ const DOC_ERR = {
   too_large: 'Die Datei ist zu groß (PDF höchstens 3 MB). Tipp: nur die Seite mit Beitrag und Versicherer fotografieren.',
   unsupported: 'Dieses Format wird nicht unterstützt – bitte ein Foto (JPG, PNG) oder eine PDF-Datei wählen.',
   unreadable: 'Das Dokument konnte nicht ausgelesen werden. Bitte ein scharfes Foto der Seite mit Beitrag und Versicherer hochladen – oder die Werte selbst eintragen.',
-  unauthorized: 'Zugang fehlt – bitte den vollständigen Link Ihres Beraters verwenden.',
+  unauthorized: 'Zugang fehlt – bitte den vollständigen Link Ihres Beraters verwenden (mit ?code=…).',
+  noapi: 'Der Auslese-Dienst ist hier nicht erreichbar. Er funktioniert nur in der veröffentlichten Online-Version (Vercel), nicht in der Vorschau. Bitte Werte selbst eintragen.',
+  no_key: 'Der Auslese-Dienst ist noch nicht eingerichtet (API-Schlüssel fehlt auf dem Server). Bitte Werte vorerst selbst eintragen.',
+  bad_key: 'Der Auslese-Dienst ist falsch eingerichtet (API-Schlüssel ungültig oder ohne Guthaben). Bitte Werte vorerst selbst eintragen.',
+  rate_limited: 'Der KI-Dienst ist gerade ausgelastet – bitte in einer Minute erneut versuchen.',
+  overloaded: 'Der KI-Dienst ist gerade ausgelastet – bitte in einer Minute erneut versuchen.',
+  upstream: 'Beim Auslesen ist ein Fehler aufgetreten – bitte erneut versuchen oder die Werte selbst eintragen.',
+  bad_request: 'Die Datei konnte nicht übertragen werden – bitte erneut auswählen.',
   offline: 'Keine Verbindung – bitte Internet prüfen und erneut versuchen.',
   timeout: 'Das Auslesen hat zu lange gedauert – bitte erneut versuchen.',
   default: 'Auslesen ist gerade nicht möglich – bitte später erneut versuchen oder die Werte selbst eintragen.',
 };
+// Ruft einen Upload-Endpunkt auf; wirft einen Fehlercode (siehe DOC_ERR), wenn etwas schiefgeht.
+async function callApi(url, payload, ms) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  let res;
+  try {
+    res = await fetch(url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(ACCESS ? { 'x-finanz-code': ACCESS } : {}) }, body: JSON.stringify(payload) });
+  } catch (e) { throw new Error(e.name === 'AbortError' ? 'timeout' : (navigator.onLine === false ? 'offline' : 'noapi')); }
+  finally { clearTimeout(t); }
+  const isJson = (res.headers.get('content-type') || '').includes('application/json');
+  const j = isJson ? await res.json().catch(() => null) : null;
+  if (!j) throw new Error(res.status === 413 ? 'too_large' : res.status === 504 ? 'timeout' : res.status >= 500 ? 'upstream' : 'noapi');
+  if (!res.ok) throw new Error(j.error || 'upstream');
+  if (j.lesbar !== true) throw new Error('unreadable');
+  return j;
+}
+const errMsg = (map, code) => (map[code] || map.default) + (map[code] ? '' : ` (Code: ${String(code).slice(0, 30)})`);
 const readB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('read')); r.readAsDataURL(blob); });
 function loadImg(file) {
   return new Promise((res, rej) => { const url = URL.createObjectURL(file), img = new Image(); img.onload = () => { res(img); setTimeout(() => URL.revokeObjectURL(url), 1000); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); }; img.src = url; });
@@ -949,16 +972,8 @@ async function processDoc(id, file) {
   let err = null, r = null;
   try {
     const f = await prepFile(file);
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 120000);
-    let res;
-    try {
-      res = await fetch(POLICE_API, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(ACCESS ? { 'x-finanz-code': ACCESS } : {}) }, body: JSON.stringify({ erwartet: it.label, file: f }) });
-    } catch (e) { throw new Error(e.name === 'AbortError' ? 'timeout' : (navigator.onLine === false ? 'offline' : 'default')); }
-    finally { clearTimeout(t); }
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(j.error || (res.status === 413 ? 'too_large' : 'default'));
-    r = j;
-  } catch (e) { err = DOC_ERR[e.message] || DOC_ERR.default; }
+    r = await callApi(POLICE_API, { erwartet: it.label, file: f }, 125000);
+  } catch (e) { console.warn('police', e.message); err = errMsg(DOC_ERR, e.message); }
   delete UPL[id];
   if (r) {
     const fehlt = [];
@@ -1162,16 +1177,8 @@ async function processKonto(fileList) {
       if (size() > 4e6) { parts = []; for (const f of files) parts.push(await prepFile(f, 1300, 0.7)); }
     }
     if (size() > 4.15e6) throw new Error('too_large');
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 290000);
-    let res;
-    try {
-      res = await fetch(KONTO_API, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(ACCESS ? { 'x-finanz-code': ACCESS } : {}) }, body: JSON.stringify({ files: parts }) });
-    } catch (e) { throw new Error(e.name === 'AbortError' ? 'timeout' : (navigator.onLine === false ? 'offline' : 'default')); }
-    finally { clearTimeout(t); }
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(j.error || (res.status === 413 ? 'too_large' : 'default'));
-    r = j;
-  } catch (e) { kontoErr = E[e.message] || E.default; }
+    r = await callApi(KONTO_API, { files: parts }, 295000);
+  } catch (e) { console.warn('konto', e.message); kontoErr = errMsg(E, e.message); }
   kontoBusy = false;
   if (r) applyKonto(r, files.map(f => f.name).join(', ').slice(0, 120));
   save(); rerenderKonto();
